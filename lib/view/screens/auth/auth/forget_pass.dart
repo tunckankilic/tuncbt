@@ -1,3 +1,4 @@
+import 'package:tuncbt/core/config/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -8,7 +9,7 @@ import 'package:tuncbt/view/screens/auth/auth_controller.dart';
 class ForgetPasswordScreen extends GetView<AuthController> {
   static const routeName = "/forgot-pass";
 
-  const ForgetPasswordScreen({Key? key}) : super(key: key);
+  const ForgetPasswordScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -46,8 +47,8 @@ class ForgetPasswordScreen extends GetView<AuthController> {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Colors.black.withOpacity(0.6),
-            Colors.black.withOpacity(0.3),
+            Colors.black.withValues(alpha: 0.6),
+            Colors.black.withValues(alpha: 0.3),
           ],
         ),
       ),
@@ -148,7 +149,7 @@ class ForgetPasswordScreen extends GetView<AuthController> {
             ),
             prefixIcon: Icon(
               Icons.email,
-              color: Colors.grey,
+              color: AppTheme.lightTextColor,
               size: isLargeTablet ? 28.0 : 24.sp,
             ),
             contentPadding: EdgeInsets.symmetric(
@@ -169,7 +170,7 @@ class ForgetPasswordScreen extends GetView<AuthController> {
           onPressed:
               controller.isLoading.value ? null : controller.resetPassword,
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.pink.shade700,
+            backgroundColor: AppTheme.primaryColor,
             padding: EdgeInsets.symmetric(
               vertical: isLargeTablet ? 24.0 : 16.h,
               horizontal: isLargeTablet ? 32.0 : 24.w,

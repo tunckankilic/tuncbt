@@ -14,11 +14,11 @@ class TaskDetailsScreen extends GetView<InnerScreenController> {
   final String teamId;
 
   TaskDetailsScreen({
-    Key? key,
+    super.key,
     required this.uploadedBy,
     required this.taskID,
     required this.teamId,
-  }) : super(key: key) {
+  }) {
     Get.put(InnerScreenController());
     controller.getTaskData(taskID);
   }
@@ -43,7 +43,7 @@ class TaskDetailsScreen extends GetView<InnerScreenController> {
                             Icon(
                               Icons.error_outline,
                               size: isLargeTablet ? 64.0 : 48.sp,
-                              color: Colors.red,
+                              color: AppTheme.errorColor,
                             ),
                             SizedBox(height: isLargeTablet ? 24.0 : 16.h),
                             Text(
@@ -191,7 +191,7 @@ class TaskDetailsScreen extends GetView<InnerScreenController> {
         _buildInfoRow(
           AppLocalizations.of(context)!.deadlineDate,
           controller.currentTask.value.deadlineDate,
-          valueColor: Colors.red,
+          valueColor: AppTheme.errorColor,
           isLargeTablet: isLargeTablet,
         ),
         SizedBox(height: isLargeTablet ? 16.0 : 10.h),
@@ -201,8 +201,8 @@ class TaskDetailsScreen extends GetView<InnerScreenController> {
               : AppLocalizations.of(context)!.deadlinePassed,
           style: TextStyle(
             color: controller.currentTask.value.deadline.isAfter(DateTime.now())
-                ? Colors.green
-                : Colors.red,
+                ? AppTheme.successColor
+                : AppTheme.errorColor,
             fontSize: isLargeTablet ? 18.0 : 14.sp,
             fontWeight: FontWeight.w500,
           ),
@@ -248,8 +248,8 @@ class TaskDetailsScreen extends GetView<InnerScreenController> {
               padding: EdgeInsets.all(isLargeTablet ? 16.0 : 8.r),
               decoration: BoxDecoration(
                 color: controller.currentTask.value.isDone
-                    ? Colors.green.withOpacity(0.1)
-                    : Colors.red.withOpacity(0.1),
+                    ? AppTheme.successColor.withValues(alpha: 0.1)
+                    : AppTheme.errorColor.withValues(alpha: 0.1),
                 borderRadius:
                     BorderRadius.circular(isLargeTablet ? 16.0 : 10.r),
               ),
@@ -259,8 +259,8 @@ class TaskDetailsScreen extends GetView<InnerScreenController> {
                     : AppLocalizations.of(context)!.taskInProgress,
                 style: TextStyle(
                   color: controller.currentTask.value.isDone
-                      ? Colors.green
-                      : Colors.red,
+                      ? AppTheme.successColor
+                      : AppTheme.errorColor,
                   fontSize: isLargeTablet ? 20.0 : 16.sp,
                   fontWeight: FontWeight.bold,
                 ),
@@ -290,7 +290,7 @@ class TaskDetailsScreen extends GetView<InnerScreenController> {
         ),
       ),
       style: ElevatedButton.styleFrom(
-        backgroundColor: isDoneStatus ? Colors.green : Colors.red,
+        backgroundColor: isDoneStatus ? AppTheme.successColor : AppTheme.errorColor,
         padding: EdgeInsets.symmetric(
           horizontal: isLargeTablet ? 24.0 : 16.0,
           vertical: isLargeTablet ? 16.0 : 12.0,
@@ -381,7 +381,7 @@ class TaskDetailsScreen extends GetView<InnerScreenController> {
           maxLength: 200,
           maxLines: 3,
           decoration: InputDecoration(
-            fillColor: Colors.grey[200],
+            fillColor: AppTheme.surfaceVariantColor,
             filled: true,
             hintText: AppLocalizations.of(context)!.writeYourComment,
             hintStyle: TextStyle(
@@ -442,9 +442,9 @@ class TaskDetailsScreen extends GetView<InnerScreenController> {
 
   Widget _buildCommentsList(bool isLargeTablet) {
     return Obx(() {
-      print('Yorumlar listesi yeniden oluşturuluyor');
-      print('Mevcut yorumlar: ${controller.currentTask.value.comments}');
-      print('Yorum sayısı: ${controller.currentTask.value.comments.length}');
+      debugPrint('Yorumlar listesi yeniden oluşturuluyor');
+      debugPrint('Mevcut yorumlar: ${controller.currentTask.value.comments}');
+      debugPrint('Yorum sayısı: ${controller.currentTask.value.comments.length}');
 
       return ListView.separated(
         shrinkWrap: true,
@@ -455,7 +455,7 @@ class TaskDetailsScreen extends GetView<InnerScreenController> {
         itemCount: controller.currentTask.value.comments.length,
         itemBuilder: (context, index) {
           final comment = controller.currentTask.value.comments[index];
-          print('Yorum oluşturuluyor - Index: $index, Body: ${comment.body}');
+          debugPrint('Yorum oluşturuluyor - Index: $index, Body: ${comment.body}');
 
           return Padding(
             padding: EdgeInsets.symmetric(

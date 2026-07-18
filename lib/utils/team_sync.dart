@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
@@ -59,7 +60,7 @@ class TeamSync extends GetxService {
         await _executeOperation(teamId, operationType, data);
         operations.remove(operation);
       } catch (e) {
-        print('Error processing operation: $e');
+        debugPrint('Error processing operation: $e');
         // Hata durumunda işlemi kuyrukta tut
         continue;
       }
@@ -85,7 +86,7 @@ class TeamSync extends GetxService {
 
       return map;
     } catch (e) {
-      print('Error parsing data: $e');
+      debugPrint('Error parsing data: $e');
       return {};
     }
   }

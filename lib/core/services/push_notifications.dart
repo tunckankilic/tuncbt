@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -24,9 +25,9 @@ class PushNotificationSystems extends GetxController {
       await _configureForegroundNotificationPresentationOptions();
       await _setupInteractedMessage();
       _registerForegroundMessageHandler();
-      print('Bildirim sistemi başarıyla başlatıldı');
+      debugPrint('Bildirim sistemi başarıyla başlatıldı');
     } catch (e) {
-      print('Bildirim sistemi başlatılırken hata: $e');
+      debugPrint('Bildirim sistemi başlatılırken hata: $e');
     }
   }
 
@@ -50,7 +51,7 @@ class PushNotificationSystems extends GetxController {
     await _flutterLocalNotificationsPlugin.initialize(
       initializationSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
-        print('Bildirime tıklandı: ${response.payload}');
+        debugPrint('Bildirime tıklandı: ${response.payload}');
         _handleNotificationTap(response.payload);
       },
     );
@@ -88,7 +89,7 @@ class PushNotificationSystems extends GetxController {
         carPlay: true,
       );
 
-      print('Bildirim izin durumu: ${settings.authorizationStatus}');
+      debugPrint('Bildirim izin durumu: ${settings.authorizationStatus}');
 
       // iOS için ek izinler
       await _flutterLocalNotificationsPlugin
@@ -100,7 +101,7 @@ class PushNotificationSystems extends GetxController {
             sound: true,
           );
     } catch (e) {
-      print('Bildirim izinleri alınırken hata: $e');
+      debugPrint('Bildirim izinleri alınırken hata: $e');
     }
   }
 
@@ -127,20 +128,20 @@ class PushNotificationSystems extends GetxController {
 
   void _registerForegroundMessageHandler() {
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      print('Ön planda bildirim alındı: ${message.messageId}');
+      debugPrint('Ön planda bildirim alındı: ${message.messageId}');
       _showLocalNotification(message);
     });
   }
 
   void _handleMessage(RemoteMessage message) {
-    print('Bildirim işleniyor: ${message.messageId}');
+    debugPrint('Bildirim işleniyor: ${message.messageId}');
 
     try {
       // Get NavigationService and handle navigation
       final navigationService = Get.find<NavigationService>();
       navigationService.handleNotificationNavigation(message.data);
     } catch (e) {
-      print(
+      debugPrint(
           'PushNotificationSystems: Error handling notification navigation: $e');
     }
   }
@@ -156,7 +157,7 @@ class PushNotificationSystems extends GetxController {
           Get.toNamed(data['route'], arguments: data['arguments']);
         }
       } catch (e) {
-        print('Bildirim tıklama işlenirken hata: $e');
+        debugPrint('Bildirim tıklama işlenirken hata: $e');
       }
     }
   }
@@ -196,7 +197,7 @@ class PushNotificationSystems extends GetxController {
         );
       }
     } catch (e) {
-      print('Yerel bildirim gösterilirken hata: $e');
+      debugPrint('Yerel bildirim gösterilirken hata: $e');
     }
   }
 
@@ -212,7 +213,7 @@ class PushNotificationSystems extends GetxController {
         'type': 'new_task',
       });
     } catch (e) {
-      print('Görev bildirim oluşturulurken hata: $e');
+      debugPrint('Görev bildirim oluşturulurken hata: $e');
     }
   }
 
@@ -229,7 +230,7 @@ class PushNotificationSystems extends GetxController {
         'type': 'status_update',
       });
     } catch (e) {
-      print('Durum güncelleme bildirimi oluşturulurken hata: $e');
+      debugPrint('Durum güncelleme bildirimi oluşturulurken hata: $e');
     }
   }
 
@@ -246,7 +247,7 @@ class PushNotificationSystems extends GetxController {
         'type': 'new_comment',
       });
     } catch (e) {
-      print('Yorum bildirimi oluşturulurken hata: $e');
+      debugPrint('Yorum bildirimi oluşturulurken hata: $e');
     }
   }
 
@@ -254,7 +255,7 @@ class PushNotificationSystems extends GetxController {
     try {
       return await _firebaseMessaging.getToken();
     } catch (e) {
-      print('Firebase token alınırken hata: $e');
+      debugPrint('Firebase token alınırken hata: $e');
       return null;
     }
   }
@@ -262,18 +263,18 @@ class PushNotificationSystems extends GetxController {
   void subscribeToTopic(String topic) {
     try {
       _firebaseMessaging.subscribeToTopic(topic);
-      print('$topic konusuna abone olundu');
+      debugPrint('$topic konusuna abone olundu');
     } catch (e) {
-      print('Konuya abone olunurken hata: $e');
+      debugPrint('Konuya abone olunurken hata: $e');
     }
   }
 
   void unsubscribeFromTopic(String topic) {
     try {
       _firebaseMessaging.unsubscribeFromTopic(topic);
-      print('$topic konusundan çıkıldı');
+      debugPrint('$topic konusundan çıkıldı');
     } catch (e) {
-      print('Konudan çıkılırken hata: $e');
+      debugPrint('Konudan çıkılırken hata: $e');
     }
   }
 }

@@ -195,7 +195,7 @@ class ErrorHandlingService extends GetxService {
 
   // Handle Critical Errors
   Future<void> handleCriticalError(AppError error) async {
-    print('Critical Error: $error');
+    debugPrint('Critical Error: $error');
 
     // Log error
     _logError(error);
@@ -275,16 +275,16 @@ class ErrorHandlingService extends GetxService {
 
   // Log error
   void _logError(AppError error) {
-    print('\n=== ERROR LOG ===');
-    print('Code: ${error.code}');
-    print('Message: ${error.message}');
-    print('Severity: ${error.severity}');
-    print('Context: ${error.context}');
-    print('Original Error: ${error.originalError}');
+    debugPrint('\n=== ERROR LOG ===');
+    debugPrint('Code: ${error.code}');
+    debugPrint('Message: ${error.message}');
+    debugPrint('Severity: ${error.severity}');
+    debugPrint('Context: ${error.context}');
+    debugPrint('Original Error: ${error.originalError}');
     if (error.stackTrace != null) {
-      print('Stack Trace:\n${error.stackTrace}');
+      debugPrint('Stack Trace:\n${error.stackTrace}');
     }
-    print('================\n');
+    debugPrint('================\n');
   }
 
   // Get error statistics

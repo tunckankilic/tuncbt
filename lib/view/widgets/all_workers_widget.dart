@@ -22,7 +22,7 @@ class AllWorkersWidget extends StatelessWidget {
   final bool isLargeTablet;
 
   const AllWorkersWidget({
-    Key? key,
+    super.key,
     required this.userID,
     required this.userName,
     required this.userEmail,
@@ -31,7 +31,7 @@ class AllWorkersWidget extends StatelessWidget {
     required this.userImageUrl,
     required this.teamRole,
     this.isLargeTablet = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +102,7 @@ class AllWorkersWidget extends StatelessWidget {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
+                  color: Colors.black.withValues(alpha: 0.1),
                   blurRadius: isLargeTablet ? 12.0 : 8.0,
                   offset: Offset(0, isLargeTablet ? 4.0 : 3.0),
                 ),
@@ -149,11 +149,11 @@ class AllWorkersWidget extends StatelessWidget {
   Color _getRoleColor() {
     switch (teamRole.toLowerCase()) {
       case 'admin':
-        return Colors.red;
+        return AppTheme.teamAdminColor;
       case 'manager':
-        return Colors.orange;
+        return AppTheme.warningColor;
       case 'member':
-        return Colors.blue;
+        return AppTheme.teamMemberColor;
       default:
         return Theme.of(Get.context!).colorScheme.secondary;
     }
@@ -193,7 +193,7 @@ class AllWorkersWidget extends StatelessWidget {
             vertical: isLargeTablet ? 4.0 : 2.h,
           ),
           decoration: BoxDecoration(
-            color: _getRoleColor().withOpacity(0.1),
+            color: _getRoleColor().withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(isLargeTablet ? 16.0 : 12.r),
           ),
           child: Text(
@@ -257,7 +257,7 @@ class AllWorkersWidget extends StatelessWidget {
           icon: Icon(
             FontAwesomeIcons.whatsapp,
             size: isLargeTablet ? 32.0 : 24.sp,
-            color: Colors.green,
+            color: AppTheme.successColor,
           ),
           onPressed: () => _openWhatsApp(context),
           tooltip: l10n.sendWhatsApp,

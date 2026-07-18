@@ -1,3 +1,4 @@
+import 'package:tuncbt/core/config/constants.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,7 +7,7 @@ import 'package:tuncbt/view/screens/auth/auth_controller.dart';
 
 class PasswordRenew extends GetView<AuthController> {
   static const routeName = "/password";
-  PasswordRenew({Key? key}) : super(key: key);
+  const PasswordRenew({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +130,7 @@ class PasswordRenew extends GetView<AuthController> {
             ),
             prefixIcon: Icon(
               Icons.email,
-              color: Colors.grey,
+              color: AppTheme.lightTextColor,
               size: isLargeTablet ? 28.0 : 24.sp,
             ),
             errorStyle: TextStyle(

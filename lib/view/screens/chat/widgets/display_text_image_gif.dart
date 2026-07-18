@@ -1,3 +1,4 @@
+import 'package:tuncbt/core/config/constants.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -8,20 +9,22 @@ class DisplayTextImageGIF extends StatelessWidget {
   final String message;
   final String? mediaUrl;
   final MessageType type;
+  final Color? textColor;
 
   const DisplayTextImageGIF({
-    Key? key,
+    super.key,
     required this.message,
     required this.type,
     this.mediaUrl,
-  }) : super(key: key);
+    this.textColor,
+  });
 
   @override
   Widget build(BuildContext context) {
     bool isPlaying = false;
     final AudioPlayer audioPlayer = AudioPlayer();
 
-    Widget _buildImageWidget(String url) {
+    Widget buildImageWidget(String url) {
       return Container(
         constraints: BoxConstraints(
           maxWidth: MediaQuery.of(context).size.width * 0.7,
@@ -35,7 +38,7 @@ class DisplayTextImageGIF extends StatelessWidget {
             placeholder: (context, url) => Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.grey[200],
+                color: AppTheme.surfaceVariantColor,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Center(
@@ -43,17 +46,17 @@ class DisplayTextImageGIF extends StatelessWidget {
               ),
             ),
             errorWidget: (context, url, error) {
-              print('Image error: $error for URL: $url');
+              debugPrint('Image error: $error for URL: $url');
               return Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: AppTheme.surfaceVariantColor,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.error, color: Colors.red[400]),
+                    Icon(Icons.error, color: AppTheme.errorColor),
                     const SizedBox(height: 4),
                     const Text(
                       'Image not available',
@@ -72,16 +75,19 @@ class DisplayTextImageGIF extends StatelessWidget {
       case MessageType.text:
         return Text(
           message,
-          style: const TextStyle(fontSize: 16),
+          style: Theme.of(context)
+              .textTheme
+              .bodyLarge
+              ?.copyWith(color: textColor),
         );
 
       case MessageType.image:
         final imageUrl = mediaUrl ?? message;
-        print('Displaying image with URL: $imageUrl');
-        return _buildImageWidget(imageUrl);
+        debugPrint('Displaying image with URL: $imageUrl');
+        return buildImageWidget(imageUrl);
 
       case MessageType.gif:
-        return _buildImageWidget(message);
+        return buildImageWidget(message);
 
       case MessageType.video:
         return VideoPlayerItem(

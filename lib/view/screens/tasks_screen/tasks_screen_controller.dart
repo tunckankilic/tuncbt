@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'dart:developer';
 
@@ -44,7 +45,7 @@ class TasksScreenController extends GetxController {
 
   void _onTeamChanged() {
     if (_teamController.isInitialized.value && _teamController.teamId != null) {
-      print(
+      debugPrint(
           'TasksScreenController: Takım değişikliği algılandı - TeamID: ${_teamController.teamId}');
       _setupTasksStream();
     }
@@ -67,11 +68,11 @@ class TasksScreenController extends GetxController {
         if (userData.exists) {
           currentUser.value = UserModel.fromFirestore(userData);
           if (currentUser.value?.teamId != null) {
-            print(
+            debugPrint(
                 'TasksScreenController: Kullanıcı takımı bulundu - TeamID: ${currentUser.value?.teamId}');
             _setupTasksStream();
           } else {
-            print('TasksScreenController: Kullanıcının takımı yok');
+            debugPrint('TasksScreenController: Kullanıcının takımı yok');
             errorMessage.value = 'Henüz bir takıma ait değilsiniz';
           }
         } else {
@@ -92,11 +93,11 @@ class TasksScreenController extends GetxController {
     try {
       if (_teamController.teamId == null) {
         errorMessage.value = 'Henüz bir takıma ait değilsiniz';
-        print('TasksScreenController: TeamID bulunamadı');
+        debugPrint('TasksScreenController: TeamID bulunamadı');
         return;
       }
 
-      print(
+      debugPrint(
           'TasksScreenController: Firebase listener kurulumu... TeamID: ${_teamController.teamId}');
       isLoading.value = true;
 
@@ -106,9 +107,9 @@ class TasksScreenController extends GetxController {
       isLoading.value = false;
       errorMessage.value = '';
 
-      print('TasksScreenController: Firebase listener kurulumu tamamlandı');
+      debugPrint('TasksScreenController: Firebase listener kurulumu tamamlandı');
     } catch (e) {
-      print('TasksScreenController: _setupTasksStream error: $e');
+      debugPrint('TasksScreenController: _setupTasksStream error: $e');
       errorMessage.value = 'Görevler yüklenirken hata oluştu: $e';
       isLoading.value = false;
     }
@@ -121,7 +122,7 @@ class TasksScreenController extends GetxController {
 
   void applyFilter() {
     // Filter is now handled by FirebaseListenerService.getFilteredTasks
-    print('TasksScreenController: Filter uygulandı: ${currentFilter.value}');
+    debugPrint('TasksScreenController: Filter uygulandı: ${currentFilter.value}');
   }
 
   // Get filtered tasks
@@ -162,10 +163,10 @@ class TasksScreenController extends GetxController {
           .collection(Constants.tasksCollection)
           .add(taskData);
 
-      print('TasksScreenController: Yeni görev başarıyla eklendi');
+      debugPrint('TasksScreenController: Yeni görev başarıyla eklendi');
     } catch (e) {
       errorMessage.value = 'Görev eklenirken hata oluştu: $e';
-      print('TasksScreenController: addTask error: $e');
+      debugPrint('TasksScreenController: addTask error: $e');
     } finally {
       isLoading.value = false;
     }
@@ -190,10 +191,10 @@ class TasksScreenController extends GetxController {
           .doc(taskId)
           .update(updates);
 
-      print('TasksScreenController: Görev başarıyla güncellendi: $taskId');
+      debugPrint('TasksScreenController: Görev başarıyla güncellendi: $taskId');
     } catch (e) {
       errorMessage.value = 'Görev güncellenirken hata oluştu: $e';
-      print('TasksScreenController: updateTask error: $e');
+      debugPrint('TasksScreenController: updateTask error: $e');
     } finally {
       isLoading.value = false;
     }
@@ -214,10 +215,10 @@ class TasksScreenController extends GetxController {
           .doc(taskId)
           .delete();
 
-      print('TasksScreenController: Görev başarıyla silindi: $taskId');
+      debugPrint('TasksScreenController: Görev başarıyla silindi: $taskId');
     } catch (e) {
       errorMessage.value = 'Görev silinirken hata oluştu: $e';
-      print('TasksScreenController: deleteTask error: $e');
+      debugPrint('TasksScreenController: deleteTask error: $e');
     } finally {
       isLoading.value = false;
     }

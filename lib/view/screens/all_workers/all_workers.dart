@@ -27,7 +27,7 @@ class AllWorkersScreen extends GetView<AllWorkersController> {
         AppLocalizations.of(context)!.error,
         AppLocalizations.of(context)!.teamDataNotFound,
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
+        backgroundColor: AppTheme.errorColor,
         colorText: Colors.white,
       );
       return const SizedBox.shrink();
@@ -87,7 +87,7 @@ class AllWorkersScreen extends GetView<AllWorkersController> {
             child: Icon(
               Icons.groups,
               size: 80.sp,
-              color: Colors.white.withOpacity(0.7),
+              color: Colors.white.withValues(alpha: 0.7),
             ),
           ),
         ),
@@ -169,6 +169,8 @@ class AllWorkersScreen extends GetView<AllWorkersController> {
 }
 
 class AddWorkerScreen extends StatelessWidget {
+  const AddWorkerScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

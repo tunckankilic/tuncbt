@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,13 +26,13 @@ class CacheService extends GetxService {
         final teamJson = jsonEncode(team.toJson());
         await _prefs.setString(_teamDataKey, teamJson);
         await _prefs.setString(_teamIdKey, team.teamId);
-        print('CacheService: Takım verisi önbelleğe alındı - ${team.teamName}');
+        debugPrint('CacheService: Takım verisi önbelleğe alındı - ${team.teamName}');
       } else {
         await clearTeamCache();
-        print('CacheService: Takım verisi önbellekten silindi');
+        debugPrint('CacheService: Takım verisi önbellekten silindi');
       }
     } catch (e) {
-      print('CacheService: Takım verisi önbellekleme hatası - $e');
+      debugPrint('CacheService: Takım verisi önbellekleme hatası - $e');
       await clearTeamCache();
     }
   }
@@ -44,7 +45,7 @@ class CacheService extends GetxService {
         return Team.fromJson(teamData);
       }
     } catch (e) {
-      print('CacheService: Takım verisi okuma hatası - $e');
+      debugPrint('CacheService: Takım verisi okuma hatası - $e');
       clearTeamCache();
     }
     return null;
@@ -59,7 +60,7 @@ class CacheService extends GetxService {
         await _prefs.remove(_userRoleKey);
       }
     } catch (e) {
-      print('CacheService: Kullanıcı rolü önbellekleme hatası - $e');
+      debugPrint('CacheService: Kullanıcı rolü önbellekleme hatası - $e');
     }
   }
 
@@ -73,7 +74,7 @@ class CacheService extends GetxService {
         );
       }
     } catch (e) {
-      print('CacheService: Kullanıcı rolü okuma hatası - $e');
+      debugPrint('CacheService: Kullanıcı rolü okuma hatası - $e');
     }
     return null;
   }
@@ -88,7 +89,7 @@ class CacheService extends GetxService {
         await _prefs.remove(_userDataKey);
       }
     } catch (e) {
-      print('CacheService: Kullanıcı verisi önbellekleme hatası - $e');
+      debugPrint('CacheService: Kullanıcı verisi önbellekleme hatası - $e');
     }
   }
 
@@ -100,7 +101,7 @@ class CacheService extends GetxService {
         return UserModel.fromJson(userData);
       }
     } catch (e) {
-      print('CacheService: Kullanıcı verisi okuma hatası - $e');
+      debugPrint('CacheService: Kullanıcı verisi okuma hatası - $e');
     }
     return null;
   }
@@ -110,10 +111,10 @@ class CacheService extends GetxService {
     try {
       final membersJson = jsonEncode(members.map((m) => m.toJson()).toList());
       await _prefs.setString(_teamMembersKey, membersJson);
-      print(
+      debugPrint(
           'CacheService: Takım üyeleri önbelleğe alındı - ${members.length} üye');
     } catch (e) {
-      print('CacheService: Takım üyeleri önbellekleme hatası - $e');
+      debugPrint('CacheService: Takım üyeleri önbellekleme hatası - $e');
     }
   }
 
@@ -126,7 +127,7 @@ class CacheService extends GetxService {
         return membersList.map((m) => UserModel.fromJson(m)).toList();
       }
     } catch (e) {
-      print('CacheService: Takım üyeleri okuma hatası - $e');
+      debugPrint('CacheService: Takım üyeleri okuma hatası - $e');
     }
     return [];
   }
@@ -155,9 +156,9 @@ class CacheService extends GetxService {
         _prefs.remove(_teamMembersKey),
         _prefs.remove(_lastSyncKey),
       ]);
-      print('CacheService: Tüm önbellek temizlendi');
+      debugPrint('CacheService: Tüm önbellek temizlendi');
     } catch (e) {
-      print('CacheService: Önbellek temizleme hatası - $e');
+      debugPrint('CacheService: Önbellek temizleme hatası - $e');
     }
   }
 
@@ -170,9 +171,9 @@ class CacheService extends GetxService {
         _prefs.remove(_userRoleKey),
         _prefs.remove(_teamMembersKey),
       ]);
-      print('CacheService: Takım önbelleği temizlendi');
+      debugPrint('CacheService: Takım önbelleği temizlendi');
     } catch (e) {
-      print('CacheService: Takım önbelleği temizleme hatası - $e');
+      debugPrint('CacheService: Takım önbelleği temizleme hatası - $e');
     }
   }
 
@@ -195,13 +196,13 @@ class CacheService extends GetxService {
 
   // Debug methods
   void debugPrintCache() {
-    print('\nCacheService: Önbellek durumu:');
-    print('Team Data: ${_prefs.getString(_teamDataKey)}');
-    print('Team ID: ${_prefs.getString(_teamIdKey)}');
-    print('User Role: ${_prefs.getString(_userRoleKey)}');
-    print('User Data: ${_prefs.getString(_userDataKey)}');
-    print('Team Members Count: ${getTeamMembers().length}');
-    print('Last Sync: ${getLastSync()}');
-    print('Cache Stale: ${isCacheStale()}\n');
+    debugPrint('\nCacheService: Önbellek durumu:');
+    debugPrint('Team Data: ${_prefs.getString(_teamDataKey)}');
+    debugPrint('Team ID: ${_prefs.getString(_teamIdKey)}');
+    debugPrint('User Role: ${_prefs.getString(_userRoleKey)}');
+    debugPrint('User Data: ${_prefs.getString(_userDataKey)}');
+    debugPrint('Team Members Count: ${getTeamMembers().length}');
+    debugPrint('Last Sync: ${getLastSync()}');
+    debugPrint('Cache Stale: ${isCacheStale()}\n');
   }
 }

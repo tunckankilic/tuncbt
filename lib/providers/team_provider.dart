@@ -88,7 +88,7 @@ class TeamProvider with ChangeNotifier {
       final user = _auth.currentUser;
       if (user == null) {
         _error = 'Kullanıcı oturumu bulunamadı';
-        print('TeamProvider: Kullanıcı oturumu bulunamadı');
+        debugPrint('TeamProvider: Kullanıcı oturumu bulunamadı');
         return;
       }
 
@@ -96,20 +96,20 @@ class TeamProvider with ChangeNotifier {
       final userDoc = await _firestore.collection('users').doc(user.uid).get();
       if (!userDoc.exists) {
         _error = 'Kullanıcı bilgileri bulunamadı';
-        print('TeamProvider: Kullanıcı dokümanı bulunamadı');
+        debugPrint('TeamProvider: Kullanıcı dokümanı bulunamadı');
         await _clearTeamData();
         return;
       }
 
       final userData = UserModel.fromFirestore(userDoc);
-      print(
+      debugPrint(
           'TeamProvider: Kullanıcı verileri yüklendi: ${userData.toFirestore()}');
 
       // Takım ID'si kontrolü
       final teamId = userData.teamId;
       if (teamId == null || teamId.isEmpty) {
         _error = 'Henüz bir takıma ait değilsiniz';
-        print('TeamProvider: Takım ID\'si bulunamadı');
+        debugPrint('TeamProvider: Takım ID\'si bulunamadı');
         await _clearTeamData();
         return;
       }
@@ -120,18 +120,18 @@ class TeamProvider with ChangeNotifier {
       if (!membershipResult.success) {
         _error = membershipResult.error?.message ??
             'Takım üyeliği kontrol edilirken hata oluştu';
-        print(
+        debugPrint(
             'TeamProvider: Takım üyeliği kontrolü başarısız - Error: $_error');
         await _clearTeamData();
         return;
       }
 
       // Takım verilerini yükle
-      print('TeamProvider: Takım verileri yükleniyor...');
+      debugPrint('TeamProvider: Takım verileri yükleniyor...');
       final result = await _teamService.getTeamInfo(teamId);
       if (!result.success || result.data == null) {
         _error = result.error?.message ?? 'Takım bilgileri alınamadı';
-        print('TeamProvider: Takım bilgileri alınamadı - Error: $_error');
+        debugPrint('TeamProvider: Takım bilgileri alınamadı - Error: $_error');
         await _clearTeamData();
         return;
       }
@@ -141,10 +141,10 @@ class TeamProvider with ChangeNotifier {
       // Kullanıcı rolünü ayarla
       if (userData.teamRole != null) {
         _userRole = userData.teamRole;
-        print('TeamProvider: Kullanıcı rolü ayarlandı: $_userRole');
+        debugPrint('TeamProvider: Kullanıcı rolü ayarlandı: $_userRole');
       } else {
         _error = 'Kullanıcı rol bilgisi bulunamadı';
-        print('TeamProvider: Kullanıcı rolü bulunamadı');
+        debugPrint('TeamProvider: Kullanıcı rolü bulunamadı');
         await _clearTeamData();
         return;
       }
@@ -153,7 +153,7 @@ class TeamProvider with ChangeNotifier {
       final membersResult = await _teamService.getTeamMembers(teamId);
       if (!membersResult.success || membersResult.data == null) {
         _error = membersResult.error?.message ?? 'Takım üyeleri alınamadı';
-        print('TeamProvider: Takım üyeleri alınamadı - Error: $_error');
+        debugPrint('TeamProvider: Takım üyeleri alınamadı - Error: $_error');
         return;
       }
 
@@ -163,12 +163,12 @@ class TeamProvider with ChangeNotifier {
       await _cacheTeamData();
 
       _isInitialized = true;
-      print(
+      debugPrint(
           'TeamProvider: Başlatma işlemi tamamlandı - Team: ${_currentTeam?.teamName}, Role: $_userRole, Members: ${_teamMembers.length}');
     } catch (e, stackTrace) {
       _error = 'Beklenmeyen bir hata oluştu: $e';
-      print('TeamProvider Error: $e');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamProvider Error: $e');
+      debugPrint('Stack trace: $stackTrace');
       await _clearTeamData();
     } finally {
       _setLoading(false);
@@ -205,7 +205,7 @@ class TeamProvider with ChangeNotifier {
 
       if (!memberDoc.exists || !(memberDoc.data()?['isActive'] ?? false)) {
         _error = 'Takım üyeliğiniz aktif değil';
-        print('TeamProvider: Takım üyeliği aktif değil');
+        debugPrint('TeamProvider: Takım üyeliği aktif değil');
 
         // Kullanıcı verilerini düzelt
         await _firestore.collection('users').doc(user.uid).update({
@@ -218,7 +218,7 @@ class TeamProvider with ChangeNotifier {
 
       if (!userData.hasTeam || userData.teamId != teamId) {
         _error = 'Henüz bir takıma ait değilsiniz';
-        print(
+        debugPrint(
             'TeamProvider: Kullanıcı takım bilgileri uyuşmuyor - HasTeam: ${userData.hasTeam}, TeamID: ${userData.teamId}');
 
         // Kullanıcı verilerini düzelt
@@ -242,7 +242,7 @@ class TeamProvider with ChangeNotifier {
       // Kullanıcı rolünü ayarla
       if (userData.teamRole != null) {
         _userRole = userData.teamRole;
-        print('TeamProvider: Kullanıcı rolü ayarlandı: $_userRole');
+        debugPrint('TeamProvider: Kullanıcı rolü ayarlandı: $_userRole');
       } else {
         _error = 'Kullanıcı rol bilgisi bulunamadı';
         return;
@@ -258,12 +258,12 @@ class TeamProvider with ChangeNotifier {
       _teamMembers = membersResult.data!;
 
       await _cacheTeamData();
-      print(
+      debugPrint(
           'TeamProvider: Takım verileri başarıyla yüklendi - Team: ${_currentTeam?.teamName}, Role: $_userRole');
     } catch (e, stackTrace) {
       _error = 'Beklenmeyen bir hata oluştu: $e';
-      print('TeamProvider - loadTeamData hatası: $e');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamProvider - loadTeamData hatası: $e');
+      debugPrint('Stack trace: $stackTrace');
     } finally {
       _setLoading(false);
       notifyListeners();

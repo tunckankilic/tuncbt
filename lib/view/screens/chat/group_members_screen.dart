@@ -11,7 +11,7 @@ class GroupMembersScreen extends StatelessWidget {
   final ChatGroup group = Get.arguments;
   final chatController = Get.find<ChatController>();
 
-  GroupMembersScreen({Key? key}) : super(key: key);
+  GroupMembersScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

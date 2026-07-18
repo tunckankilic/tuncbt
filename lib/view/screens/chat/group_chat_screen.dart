@@ -1,3 +1,4 @@
+import 'package:tuncbt/core/config/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:tuncbt/core/models/chat_group.dart';
@@ -11,7 +12,7 @@ class GroupChatScreen extends StatelessWidget {
   final ChatGroup group;
   late final ChatController chatController;
 
-  GroupChatScreen({Key? key, required this.group}) : super(key: key) {
+  GroupChatScreen({super.key, required this.group}) {
     chatController = Get.find<ChatController>();
   }
 
@@ -22,12 +23,12 @@ class GroupChatScreen extends StatelessWidget {
         title: Row(
           children: [
             CircleAvatar(
-              backgroundColor: Colors.grey[200],
+              backgroundColor: AppTheme.surfaceVariantColor,
               backgroundImage: group.imageUrl.isNotEmpty
                   ? CachedNetworkImageProvider(group.imageUrl)
                   : null,
               child: group.imageUrl.isEmpty
-                  ? const Icon(Icons.group, color: Colors.grey)
+                  ? const Icon(Icons.group, color: AppTheme.lightTextColor)
                   : null,
             ),
             const SizedBox(width: 10),
@@ -116,27 +117,29 @@ class GroupChatScreen extends StatelessWidget {
             onPressed: () async {
               try {
                 await chatController.leaveGroup(group.id);
+                if (!context.mounted) return;
                 Navigator.pop(context); // Dialog'u kapat
                 Navigator.pop(context); // Grup ekranını kapat
                 Get.snackbar(
                   AppLocalizations.of(context)!.success,
                   AppLocalizations.of(context)!.leaveGroupSuccess,
                   snackPosition: SnackPosition.BOTTOM,
-                  backgroundColor: Colors.green,
+                  backgroundColor: AppTheme.successColor,
                   colorText: Colors.white,
                 );
               } catch (e) {
+                if (!context.mounted) return;
                 Navigator.pop(context);
                 Get.snackbar(
                   AppLocalizations.of(context)!.error,
                   AppLocalizations.of(context)!.leaveGroupError,
                   snackPosition: SnackPosition.BOTTOM,
-                  backgroundColor: Colors.red,
+                  backgroundColor: AppTheme.errorColor,
                   colorText: Colors.white,
                 );
               }
             },
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
             child: Text(AppLocalizations.of(context)!.leave),
           ),
         ],

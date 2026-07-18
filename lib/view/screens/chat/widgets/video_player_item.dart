@@ -1,10 +1,11 @@
+import 'package:tuncbt/core/config/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:chewie/chewie.dart';
 
 class VideoPlayerItem extends StatefulWidget {
   final String videoUrl;
-  const VideoPlayerItem({Key? key, required this.videoUrl}) : super(key: key);
+  const VideoPlayerItem({super.key, required this.videoUrl});
 
   @override
   State<VideoPlayerItem> createState() => _VideoPlayerItemState();
@@ -36,9 +37,9 @@ class _VideoPlayerItemState extends State<VideoPlayerItem> {
         color: Colors.black,
       ),
       materialProgressColors: ChewieProgressColors(
-        playedColor: Colors.red,
-        handleColor: Colors.red,
-        backgroundColor: Colors.grey,
+        playedColor: AppTheme.errorColor,
+        handleColor: AppTheme.errorColor,
+        backgroundColor: AppTheme.lightTextColor,
         bufferedColor: Colors.white,
       ),
     );

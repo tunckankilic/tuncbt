@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -69,7 +70,7 @@ class TeamServiceController extends GetxService {
         );
       }
     } catch (e) {
-      print('TeamServiceController: Error loading cached data: $e');
+      debugPrint('TeamServiceController: Error loading cached data: $e');
     }
   }
 
@@ -92,7 +93,7 @@ class TeamServiceController extends GetxService {
         await _prefs.remove('user_role');
       }
     } catch (e) {
-      print('TeamServiceController: Error caching team data: $e');
+      debugPrint('TeamServiceController: Error caching team data: $e');
     }
   }
 
@@ -111,7 +112,7 @@ class TeamServiceController extends GetxService {
       final user = _authService.currentUser.value;
       if (user == null || !user.hasTeam || user.teamId == null) {
         error.value = 'Henüz bir takıma ait değilsiniz';
-        print('TeamServiceController: Kullanıcı takım bilgisi bulunamadı');
+        debugPrint('TeamServiceController: Kullanıcı takım bilgisi bulunamadı');
         await _clearTeamData();
         return;
       }
@@ -124,18 +125,18 @@ class TeamServiceController extends GetxService {
       if (!membershipResult.success) {
         error.value = membershipResult.error?.message ??
             'Takım üyeliği kontrol edilirken hata oluştu';
-        print(
+        debugPrint(
             'TeamServiceController: Takım üyeliği kontrolü başarısız - Error: ${error.value}');
         await _clearTeamData();
         return;
       }
 
       // Load team data
-      print('TeamServiceController: Takım verileri yükleniyor...');
+      debugPrint('TeamServiceController: Takım verileri yükleniyor...');
       final result = await _teamService.getTeamInfo(teamId);
       if (!result.success || result.data == null) {
         error.value = result.error?.message ?? 'Takım bilgileri alınamadı';
-        print(
+        debugPrint(
             'TeamServiceController: Takım bilgileri alınamadı - Error: ${error.value}');
         await _clearTeamData();
         return;
@@ -146,11 +147,11 @@ class TeamServiceController extends GetxService {
       // Set user role
       if (user.teamRole != null) {
         userRole.value = user.teamRole;
-        print(
+        debugPrint(
             'TeamServiceController: Kullanıcı rolü ayarlandı: ${userRole.value}');
       } else {
         error.value = 'Kullanıcı rol bilgisi bulunamadı';
-        print('TeamServiceController: Kullanıcı rolü bulunamadı');
+        debugPrint('TeamServiceController: Kullanıcı rolü bulunamadı');
         await _clearTeamData();
         return;
       }
@@ -159,7 +160,7 @@ class TeamServiceController extends GetxService {
       final membersResult = await _teamService.getTeamMembers(teamId);
       if (!membersResult.success || membersResult.data == null) {
         error.value = membersResult.error?.message ?? 'Takım üyeleri alınamadı';
-        print(
+        debugPrint(
             'TeamServiceController: Takım üyeleri alınamadı - Error: ${error.value}');
         return;
       }
@@ -170,12 +171,12 @@ class TeamServiceController extends GetxService {
       await _cacheTeamData();
 
       isInitialized.value = true;
-      print(
+      debugPrint(
           'TeamServiceController: Başlatma işlemi tamamlandı - Team: ${currentTeam.value?.teamName}, Role: ${userRole.value}, Members: ${teamMembers.length}');
     } catch (e, stackTrace) {
       error.value = 'Beklenmeyen bir hata oluştu: $e';
-      print('TeamServiceController Error: $e');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamServiceController Error: $e');
+      debugPrint('Stack trace: $stackTrace');
       await _clearTeamData();
     } finally {
       isLoading.value = false;
@@ -203,7 +204,7 @@ class TeamServiceController extends GetxService {
 
       if (!memberDoc.exists || !(memberDoc.data()?['isActive'] ?? false)) {
         error.value = 'Takım üyeliğiniz aktif değil';
-        print('TeamServiceController: Takım üyeliği aktif değil');
+        debugPrint('TeamServiceController: Takım üyeliği aktif değil');
 
         // Fix user data
         await _firestore.collection('users').doc(user.id).update({
@@ -216,7 +217,7 @@ class TeamServiceController extends GetxService {
 
       if (!user.hasTeam || user.teamId != teamId) {
         error.value = 'Henüz bir takıma ait değilsiniz';
-        print(
+        debugPrint(
             'TeamServiceController: Kullanıcı takım bilgileri uyuşmuyor - HasTeam: ${user.hasTeam}, TeamID: ${user.teamId}');
 
         // Fix user data
@@ -240,7 +241,7 @@ class TeamServiceController extends GetxService {
       // Set user role
       if (user.teamRole != null) {
         userRole.value = user.teamRole;
-        print(
+        debugPrint(
             'TeamServiceController: Kullanıcı rolü ayarlandı: ${userRole.value}');
       } else {
         error.value = 'Kullanıcı rol bilgisi bulunamadı';
@@ -257,12 +258,12 @@ class TeamServiceController extends GetxService {
       teamMembers.value = membersResult.data!;
 
       await _cacheTeamData();
-      print(
+      debugPrint(
           'TeamServiceController: Takım verileri başarıyla yüklendi - Team: ${currentTeam.value?.teamName}, Role: ${userRole.value}');
     } catch (e, stackTrace) {
       error.value = 'Beklenmeyen bir hata oluştu: $e';
-      print('TeamServiceController - loadTeamData hatası: $e');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamServiceController - loadTeamData hatası: $e');
+      debugPrint('Stack trace: $stackTrace');
     } finally {
       isLoading.value = false;
     }
@@ -295,7 +296,7 @@ class TeamServiceController extends GetxService {
       await loadTeamData(currentTeam.value!.teamId);
     } catch (e) {
       error.value = 'Takım bilgileri güncellenirken hata oluştu: $e';
-      print('TeamServiceController: Error updating team info: $e');
+      debugPrint('TeamServiceController: Error updating team info: $e');
     } finally {
       isLoading.value = false;
     }
@@ -343,7 +344,7 @@ class TeamServiceController extends GetxService {
       await _authService.refreshUserData();
     } catch (e) {
       error.value = 'Takımdan ayrılırken hata oluştu: $e';
-      print('TeamServiceController: Error leaving team: $e');
+      debugPrint('TeamServiceController: Error leaving team: $e');
     } finally {
       isLoading.value = false;
     }

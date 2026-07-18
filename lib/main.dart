@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -6,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:tuncbt/core/config/constants.dart';
 import 'package:tuncbt/core/config/env_config.dart';
 import 'package:tuncbt/core/config/router.dart';
 import 'package:tuncbt/core/services/auth_service.dart';
@@ -27,8 +29,13 @@ const String LANGUAGE_CODE = 'languageCode';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Load environment variables
-  await dotenv.load(fileName: ".env.production");
+  // Release build'de debugPrint loglarını sustur
+  if (kReleaseMode) {
+    debugPrint = (String? message, {int? wrapWidth}) {};
+  }
+
+  // Load environment variables (dosya yoksa varsayılanlarla devam et)
+  await dotenv.load(fileName: ".env.production", isOptional: true);
 
   // Initialize EnvConfig
   await EnvConfig().init();
@@ -50,7 +57,7 @@ void main() async {
       await prefs.setString(LANGUAGE_CODE, 'tr');
     }
   } catch (e) {
-    print('Error loading language: $e');
+    debugPrint('Error loading language: $e');
     savedLanguage = 'tr';
     await prefs.setString(LANGUAGE_CODE, 'tr');
   }
@@ -62,7 +69,7 @@ void main() async {
     timeago.setLocaleMessages('de', timeago.DeMessages());
     timeago.setDefaultLocale(savedLanguage);
   } catch (e) {
-    print('Error setting timeago locale: $e');
+    debugPrint('Error setting timeago locale: $e');
   }
 
   // Initialize services in Get
@@ -129,7 +136,7 @@ class MyAppState extends State<MyApp> {
     final screenWidth = screenSize.width;
     final screenHeight = screenSize.height;
 
-    print('Screen Size: ${screenWidth}x${screenHeight}');
+    debugPrint('Screen Size: ${screenWidth}x$screenHeight');
 
     // 13 inch tablet için çok büyük design size
     if (screenWidth >= 1200) {
@@ -159,11 +166,9 @@ class MyAppState extends State<MyApp> {
         return GetMaterialApp(
           title: 'TuncBT',
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            primarySwatch: Colors.blue,
-            visualDensity: VisualDensity.adaptivePlatformDensity,
-            useMaterial3: true,
-          ),
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: ThemeMode.light,
           builder: (context, child) {
             // 13 inch tablet için ek responsive ayar
             final screenWidth = MediaQuery.of(context).size.width;

@@ -18,7 +18,7 @@ class CommentWidget extends StatelessWidget {
   final bool isLargeTablet;
 
   const CommentWidget({
-    Key? key,
+    super.key,
     required this.commentId,
     required this.commenterId,
     required this.commenterName,
@@ -27,20 +27,20 @@ class CommentWidget extends StatelessWidget {
     required this.commenterTeamRole,
     required this.commentTime,
     required this.isLargeTablet,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
-    print('CommentWidget oluşturuluyor');
-    print('Comment ID: $commentId');
-    print('Commenter Name: $commenterName');
-    print('Comment Body: $commentBody');
+    debugPrint('CommentWidget oluşturuluyor');
+    debugPrint('Comment ID: $commentId');
+    debugPrint('Commenter Name: $commenterName');
+    debugPrint('Comment Body: $commentBody');
 
     final controller = Get.find<InnerScreenController>();
     final currentUserId = FirebaseAuth.instance.currentUser?.uid;
     final isCommentOwner = currentUserId == commenterId;
 
-    print('Yorum sahibi mi: $isCommentOwner');
+    debugPrint('Yorum sahibi mi: $isCommentOwner');
 
     return Card(
       elevation: 2,
@@ -141,14 +141,14 @@ class CommentWidget extends StatelessWidget {
                                       Icon(
                                         Icons.delete,
                                         size: isLargeTablet ? 24.0 : 18.sp,
-                                        color: Colors.red,
+                                        color: AppTheme.errorColor,
                                       ),
                                       SizedBox(
                                           width: isLargeTablet ? 12.0 : 8.w),
                                       Text(
                                         AppLocalizations.of(context)!.delete,
                                         style: TextStyle(
-                                          color: Colors.red,
+                                          color: AppTheme.errorColor,
                                           fontSize: isLargeTablet ? 16.0 : 14.0,
                                         ),
                                       ),
@@ -238,11 +238,13 @@ class CommentWidget extends StatelessWidget {
                           width: double.infinity,
                           padding: EdgeInsets.all(isLargeTablet ? 20.0 : 12.w),
                           decoration: BoxDecoration(
-                            color: AppTheme.backgroundColor.withOpacity(0.05),
+                            color: AppTheme.backgroundColor
+                                .withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(
                                 isLargeTablet ? 12.0 : 8.r),
                             border: Border.all(
-                              color: AppTheme.primaryColor.withOpacity(0.1),
+                              color:
+                                  AppTheme.primaryColor.withValues(alpha: 0.1),
                               width: isLargeTablet ? 2.0 : 1.0,
                             ),
                           ),
@@ -319,7 +321,7 @@ class CommentWidget extends StatelessWidget {
               controller.deleteComment(commentId);
             },
             style: TextButton.styleFrom(
-              foregroundColor: Colors.red,
+              foregroundColor: AppTheme.errorColor,
               padding: EdgeInsets.symmetric(
                 horizontal: isLargeTablet ? 20.0 : 16.0,
                 vertical: isLargeTablet ? 12.0 : 8.0,

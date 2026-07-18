@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -32,7 +33,7 @@ class LogoutService extends GetxService {
 
   Future<bool> logout() async {
     if (isLoggingOut.value) {
-      print('LogoutService: Çıkış işlemi zaten devam ediyor');
+      debugPrint('LogoutService: Çıkış işlemi zaten devam ediyor');
       return false;
     }
 
@@ -40,7 +41,7 @@ class LogoutService extends GetxService {
       isLoggingOut.value = true;
       logoutError.value = '';
 
-      print('LogoutService: Çıkış işlemi başlatılıyor...');
+      debugPrint('LogoutService: Çıkış işlemi başlatılıyor...');
 
       // 1. Update online status
       await _updateOnlineStatus(false);
@@ -59,10 +60,10 @@ class LogoutService extends GetxService {
 
       // 6. AuthService will handle navigation via UserState - no need to navigate manually
       // UserState is listening to AuthService and will automatically navigate to Login
-      print('LogoutService: Çıkış işlemi başarılı');
+      debugPrint('LogoutService: Çıkış işlemi başarılı');
       return true;
     } catch (e) {
-      print('LogoutService: Çıkış hatası - $e');
+      debugPrint('LogoutService: Çıkış hatası - $e');
       logoutError.value = 'Çıkış yapılırken bir hata oluştu: $e';
       return false;
     } finally {
@@ -99,15 +100,15 @@ class LogoutService extends GetxService {
       }
 
       await batch.commit();
-      print('LogoutService: Online durumu güncellendi - isOnline: $isOnline');
+      debugPrint('LogoutService: Online durumu güncellendi - isOnline: $isOnline');
     } catch (e) {
-      print('LogoutService: Online durumu güncelleme hatası - $e');
+      debugPrint('LogoutService: Online durumu güncelleme hatası - $e');
     }
   }
 
   // Force logout (for account deletion, ban, etc.)
   Future<bool> forceLogout({String? reason}) async {
-    print('LogoutService: Zorunlu çıkış başlatılıyor - Sebep: $reason');
+    debugPrint('LogoutService: Zorunlu çıkış başlatılıyor - Sebep: $reason');
 
     try {
       // Clear all data first
@@ -127,35 +128,35 @@ class LogoutService extends GetxService {
         duration: const Duration(seconds: 3),
       );
 
-      print('LogoutService: Zorunlu çıkış başarılı');
+      debugPrint('LogoutService: Zorunlu çıkış başarılı');
       return true;
     } catch (e) {
-      print('LogoutService: Zorunlu çıkış hatası - $e');
+      debugPrint('LogoutService: Zorunlu çıkış hatası - $e');
       return false;
     }
   }
 
   // Handle session timeout
   Future<bool> handleSessionTimeout() async {
-    print('LogoutService: Oturum zaman aşımı');
+    debugPrint('LogoutService: Oturum zaman aşımı');
     return forceLogout(reason: 'Oturum zaman aşımına uğradı');
   }
 
   // Handle account deletion
   Future<bool> handleAccountDeletion() async {
-    print('LogoutService: Hesap silindi');
+    debugPrint('LogoutService: Hesap silindi');
     return forceLogout(reason: 'Hesabınız silindi');
   }
 
   // Handle account ban
   Future<bool> handleAccountBan() async {
-    print('LogoutService: Hesap engellendi');
+    debugPrint('LogoutService: Hesap engellendi');
     return forceLogout(reason: 'Hesabınız engellendi');
   }
 
   // Handle multiple device logout
   Future<bool> handleMultipleDeviceLogout() async {
-    print('LogoutService: Başka bir cihazdan giriş yapıldı');
+    debugPrint('LogoutService: Başka bir cihazdan giriş yapıldı');
     return forceLogout(
       reason:
           'Başka bir cihazdan giriş yapıldığı için oturumunuz sonlandırıldı',

@@ -41,8 +41,8 @@ class TeamCapacityException extends TeamException {
 
 /// Doğrulama hataları
 class TeamValidationException extends TeamException {
-  TeamValidationException(String message)
-      : super(message,
+  TeamValidationException(super.message)
+      : super(
             code: 'validation_error',
             recovery: 'Please check your input and try again');
 }
@@ -124,7 +124,7 @@ class TeamErrorHandler {
       } catch (e) {
         attempts++;
         if (attempts == maxAttempts) {
-          handleError(context, e);
+          if (context.mounted) handleError(context, e);
           rethrow;
         }
         await Future.delayed(delay);
@@ -138,8 +138,8 @@ class TeamErrorHandler {
     required Future<void> Function() onRetry,
   }) {
     return ErrorWidget(
-      child: child,
       onRetry: onRetry,
+      child: child,
     );
   }
 }
@@ -150,10 +150,10 @@ class ErrorWidget extends StatelessWidget {
   final Future<void> Function() onRetry;
 
   const ErrorWidget({
-    Key? key,
+    super.key,
     required this.child,
     required this.onRetry,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

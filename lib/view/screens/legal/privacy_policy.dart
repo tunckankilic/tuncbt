@@ -6,7 +6,7 @@ import 'package:tuncbt/l10n/app_localizations.dart';
 class PrivacyPolicyScreen extends StatelessWidget {
   static const routeName = '/privacy-policy';
 
-  const PrivacyPolicyScreen({Key? key}) : super(key: key);
+  const PrivacyPolicyScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

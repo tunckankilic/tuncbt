@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 enum TeamRole {
   admin,
   manager,
@@ -15,17 +16,17 @@ enum TeamRole {
   }
 
   static TeamRole fromString(String value) {
-    print('TeamRole.fromString - Input value: $value');
+    debugPrint('TeamRole.fromString - Input value: $value');
     try {
       final normalizedValue = value.toLowerCase().trim();
       final role = TeamRole.values.firstWhere(
         (e) => e.toString().split('.').last.toLowerCase() == normalizedValue,
         orElse: () => TeamRole.member,
       );
-      print('TeamRole.fromString - Converted to: $role');
+      debugPrint('TeamRole.fromString - Converted to: $role');
       return role;
     } catch (e) {
-      print('TeamRole.fromString - Error: $e, defaulting to member');
+      debugPrint('TeamRole.fromString - Error: $e, defaulting to member');
       return TeamRole.member;
     }
   }

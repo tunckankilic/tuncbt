@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:tuncbt/utils/team_errors.dart';
@@ -21,19 +22,19 @@ class TeamSecurity {
   static Future<bool> validateTeamPermission(
       String teamId, List<String> allowedRoles) async {
     try {
-      print(
+      debugPrint(
           'TeamSecurity: Yetki kontrolü başlatılıyor... TeamID: $teamId, AllowedRoles: $allowedRoles');
 
       final user = _auth.currentUser;
       if (user == null) {
-        print('TeamSecurity: Kullanıcı oturumu bulunamadı');
+        debugPrint('TeamSecurity: Kullanıcı oturumu bulunamadı');
         throw TeamPermissionException();
       }
 
       // Kullanıcı dokümanından rol bilgisini al
       final userDoc = await _firestore.collection('users').doc(user.uid).get();
       if (!userDoc.exists) {
-        print('TeamSecurity: Kullanıcı dokümanı bulunamadı');
+        debugPrint('TeamSecurity: Kullanıcı dokümanı bulunamadı');
         return false;
       }
 
@@ -41,18 +42,18 @@ class TeamSecurity {
       final userTeamId = userData['teamId'] as String?;
       final userRole = userData['teamRole'] as String?;
 
-      print(
+      debugPrint(
           'TeamSecurity: Kullanıcı verileri - TeamID: $userTeamId, Role: $userRole');
 
       // Takım ID'si eşleşmiyor
       if (userTeamId != teamId) {
-        print('TeamSecurity: Takım ID uyuşmazlığı');
+        debugPrint('TeamSecurity: Takım ID uyuşmazlığı');
         return false;
       }
 
       // Rol kontrolü
       if (userRole == null) {
-        print('TeamSecurity: Kullanıcı rolü bulunamadı');
+        debugPrint('TeamSecurity: Kullanıcı rolü bulunamadı');
         return false;
       }
 
@@ -60,12 +61,12 @@ class TeamSecurity {
       final hasPermission = allowedRoles
           .any((role) => role.toLowerCase() == userRole.toLowerCase());
 
-      print(
+      debugPrint(
           'TeamSecurity: Yetki kontrolü sonucu - HasPermission: $hasPermission');
       return hasPermission;
     } catch (e, stackTrace) {
-      print('TeamSecurity Error: $e');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamSecurity Error: $e');
+      debugPrint('Stack trace: $stackTrace');
       return false;
     }
   }
@@ -113,26 +114,26 @@ class TeamSecurity {
   static Future<void> validateTeamDataAccess(String teamId,
       {List<String>? requiredRoles}) async {
     try {
-      print(
+      debugPrint(
           'TeamSecurity: Veri erişim kontrolü başlatılıyor... TeamID: $teamId, RequiredRoles: $requiredRoles');
 
       await preventCrossTeamAccess(teamId);
 
       if (requiredRoles != null && requiredRoles.isNotEmpty) {
-        print(
+        debugPrint(
             'TeamSecurity: Rol kontrolü yapılıyor... RequiredRoles: $requiredRoles');
         final hasPermission =
             await validateTeamPermission(teamId, requiredRoles);
         if (!hasPermission) {
-          print('TeamSecurity: Yetkisiz erişim');
+          debugPrint('TeamSecurity: Yetkisiz erişim');
           throw TeamPermissionException();
         }
       }
 
-      print('TeamSecurity: Veri erişim kontrolü başarılı');
+      debugPrint('TeamSecurity: Veri erişim kontrolü başarılı');
     } catch (e, stackTrace) {
-      print('TeamSecurity Error: $e');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamSecurity Error: $e');
+      debugPrint('Stack trace: $stackTrace');
       throw TeamPermissionException();
     }
   }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../enums/team_role.dart';
 
@@ -32,13 +33,13 @@ class UserModel {
 
   factory UserModel.fromFirestore(DocumentSnapshot doc) {
     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-    print('UserModel.fromFirestore - Raw data: $data');
+    debugPrint('UserModel.fromFirestore - Raw data: $data');
 
     final teamRole = data['teamRole'];
     final hasTeam = data['hasTeam'] ?? false;
     final teamId = data['teamId'];
 
-    print(
+    debugPrint(
         'UserModel.fromFirestore - Team data: teamRole: $teamRole, hasTeam: $hasTeam, teamId: $teamId');
 
     return UserModel(

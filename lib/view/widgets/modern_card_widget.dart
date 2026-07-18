@@ -21,7 +21,7 @@ class ModernCardWidget extends StatefulWidget {
   final bool isLargeTablet;
 
   const ModernCardWidget({
-    Key? key,
+    super.key,
     required this.child,
     this.width,
     this.height,
@@ -37,7 +37,7 @@ class ModernCardWidget extends StatefulWidget {
     this.animated = true,
     this.animationDuration = const Duration(milliseconds: 200),
     this.isLargeTablet = false,
-  }) : super(key: key);
+  });
 
   @override
   State<ModernCardWidget> createState() => _ModernCardWidgetState();
@@ -108,7 +108,7 @@ class _ModernCardWidgetState extends State<ModernCardWidget>
         border: widget.border ??
             (widget.isGlassmorphic
                 ? Border.all(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     width: 1.5,
                   )
                 : null),
@@ -116,16 +116,16 @@ class _ModernCardWidgetState extends State<ModernCardWidget>
             ? [
                 BoxShadow(
                   color: isDarkMode
-                      ? Colors.black.withOpacity(0.3)
-                      : AppTheme.shadowColor.withOpacity(0.1),
+                      ? Colors.black.withValues(alpha: 0.3)
+                      : AppTheme.shadowColor.withValues(alpha: 0.1),
                   spreadRadius: 0,
                   blurRadius: 20,
                   offset: const Offset(0, 8),
                 ),
                 BoxShadow(
                   color: isDarkMode
-                      ? Colors.black.withOpacity(0.15)
-                      : AppTheme.shadowColor.withOpacity(0.05),
+                      ? Colors.black.withValues(alpha: 0.15)
+                      : AppTheme.shadowColor.withValues(alpha: 0.05),
                   spreadRadius: 0,
                   blurRadius: 4,
                   offset: const Offset(0, 2),
@@ -177,12 +177,12 @@ class _ModernCardWidgetState extends State<ModernCardWidget>
             colors: widget.gradientColors ??
                 (isDarkMode
                     ? [
-                        Colors.white.withOpacity(0.1),
-                        Colors.white.withOpacity(0.05),
+                        Colors.white.withValues(alpha: 0.1),
+                        Colors.white.withValues(alpha: 0.05),
                       ]
                     : [
-                        Colors.white.withOpacity(0.8),
-                        Colors.white.withOpacity(0.4),
+                        Colors.white.withValues(alpha: 0.8),
+                        Colors.white.withValues(alpha: 0.4),
                       ]),
           ),
         ),
@@ -226,13 +226,13 @@ class ModernTaskCard extends StatelessWidget {
   final bool isLargeTablet;
 
   const ModernTaskCard({
-    Key? key,
+    super.key,
     required this.child,
     this.onTap,
     this.isCompleted = false,
     this.accentColor,
     this.isLargeTablet = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -244,13 +244,13 @@ class ModernTaskCard extends StatelessWidget {
         vertical: isLargeTablet ? 12.0 : 8.h,
       ),
       border: Border.all(
-        color: (accentColor ?? AppTheme.primaryColor).withOpacity(0.2),
+        color: (accentColor ?? AppTheme.primaryColor).withValues(alpha: 0.2),
         width: isLargeTablet ? 2.0 : 1.0,
       ),
       gradientColors: isCompleted
           ? [
-              AppTheme.successColor.withOpacity(0.1),
-              AppTheme.successColor.withOpacity(0.05),
+              AppTheme.successColor.withValues(alpha: 0.1),
+              AppTheme.successColor.withValues(alpha: 0.05),
             ]
           : null,
       isLargeTablet: isLargeTablet,
@@ -277,13 +277,13 @@ class ModernInfoCard extends StatelessWidget {
   final bool isLargeTablet;
 
   const ModernInfoCard({
-    Key? key,
+    super.key,
     required this.child,
     this.icon,
     this.iconColor,
     this.onTap,
     this.isLargeTablet = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -299,7 +299,8 @@ class ModernInfoCard extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(isLargeTablet ? 16.0 : 12.w),
               decoration: BoxDecoration(
-                color: (iconColor ?? AppTheme.primaryColor).withOpacity(0.1),
+                color:
+                    (iconColor ?? AppTheme.primaryColor).withValues(alpha: 0.1),
                 borderRadius:
                     BorderRadius.circular(isLargeTablet ? 16.0 : 12.r),
               ),
@@ -328,7 +329,7 @@ class ModernStatsCard extends StatelessWidget {
   final bool isLargeTablet;
 
   const ModernStatsCard({
-    Key? key,
+    super.key,
     required this.title,
     required this.value,
     required this.icon,
@@ -336,7 +337,7 @@ class ModernStatsCard extends StatelessWidget {
     this.subtitle,
     this.onTap,
     this.isLargeTablet = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -344,8 +345,8 @@ class ModernStatsCard extends StatelessWidget {
       onTap: onTap,
       width: double.infinity,
       gradientColors: [
-        color.withOpacity(0.1),
-        color.withOpacity(0.05),
+        color.withValues(alpha: 0.1),
+        color.withValues(alpha: 0.05),
       ],
       isLargeTablet: isLargeTablet,
       child: Column(
@@ -357,7 +358,7 @@ class ModernStatsCard extends StatelessWidget {
               Container(
                 padding: EdgeInsets.all(isLargeTablet ? 12.0 : 8.w),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.2),
+                  color: color.withValues(alpha: 0.2),
                   borderRadius:
                       BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
                 ),

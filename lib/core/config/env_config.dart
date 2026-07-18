@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class EnvConfig {
@@ -72,16 +73,15 @@ class EnvConfig {
     if (_isInitialized) return;
 
     try {
-      // Direkt .env.production dosyasını yükle
-      await dotenv.load(fileName: '.env.production');
-      print('Ortam yapılandırması yüklendi: .env.production');
-
-      _isInitialized = true; // ✅ Set this BEFORE validation
-      _validateRequiredVariables();
+      // Direkt .env.production dosyasını yükle; dosya yoksa
+      // getter'lar varsayılan değerleriyle çalışmaya devam eder.
+      await dotenv.load(fileName: '.env.production', isOptional: true);
+      debugPrint('Ortam yapılandırması yüklendi: .env.production');
     } catch (e) {
-      print('Kritik hata: .env.production dosyası yüklenemedi: $e');
-      print('Dosya assets klasöründe mevcut mu kontrol edin');
-      rethrow;
+      debugPrint('.env.production yüklenemedi, varsayılanlar kullanılacak: $e');
+    } finally {
+      _isInitialized = true;
+      _validateRequiredVariables();
     }
   }
 
@@ -125,7 +125,7 @@ class EnvConfig {
     }).toList();
 
     if (missingVars.isNotEmpty) {
-      print('Uyarı: Bazı ortam değişkenleri eksik: ${missingVars.join(', ')}');
+      debugPrint('Uyarı: Bazı ortam değişkenleri eksik: ${missingVars.join(', ')}');
       // Geçici olarak exception atmıyoruz, sadece warning veriyoruz
       // throw Exception('Gerekli ortam değişkenleri eksik: ${missingVars.join(', ')}');
     }

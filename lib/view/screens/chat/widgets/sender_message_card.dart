@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:swipe_to/swipe_to.dart';
+import 'package:tuncbt/core/config/constants.dart';
 import 'package:tuncbt/core/enums/message_enum.dart';
 import 'package:tuncbt/view/screens/chat/widgets/display_text_image_gif.dart';
 
@@ -14,7 +15,7 @@ class SenderMessageCard extends StatelessWidget {
   final MessageType? repliedMessageType;
 
   const SenderMessageCard({
-    Key? key,
+    super.key,
     required this.message,
     required this.date,
     required this.type,
@@ -23,10 +24,12 @@ class SenderMessageCard extends StatelessWidget {
     this.replyTo,
     this.repliedTo,
     this.repliedMessageType,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
+    final tunc = TuncColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
     final isReplying = replyTo != null && replyTo!.isNotEmpty;
 
     return SwipeTo(
@@ -35,30 +38,28 @@ class SenderMessageCard extends StatelessWidget {
         alignment: Alignment.centerLeft,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width - 45,
+            maxWidth: MediaQuery.of(context).size.width * 0.78,
           ),
-          child: Card(
-            elevation: 1,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            color: Colors.grey[800],
+          child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+            decoration: BoxDecoration(
+              color: tunc.receivedBubble,
+              // Anchored corner: bottom-left 6, no tail.
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(20),
+                topRight: Radius.circular(20),
+                bottomRight: Radius.circular(20),
+                bottomLeft: Radius.circular(6),
+              ),
+            ),
             child: Stack(
               children: [
                 Padding(
                   padding: type == MessageType.text
                       ? const EdgeInsets.only(
-                          left: 10,
-                          right: 30,
-                          top: 5,
-                          bottom: 20,
-                        )
+                          left: 14, right: 14, top: 10, bottom: 26)
                       : const EdgeInsets.only(
-                          left: 5,
-                          top: 5,
-                          right: 5,
-                          bottom: 25,
-                        ),
+                          left: 6, right: 6, top: 6, bottom: 28),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -69,25 +70,24 @@ class SenderMessageCard extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.yellow.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(4),
+                            color:
+                                tunc.onReceivedBubble.withValues(alpha: .08),
+                            borderRadius: BorderRadius.circular(8),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 repliedTo ?? 'Reply',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                  color: Colors.white70,
-                                ),
+                                style: textTheme.labelMedium
+                                    ?.copyWith(color: tunc.onReceivedBubble),
                               ),
                               const SizedBox(height: 2),
                               DisplayTextImageGIF(
                                 message: replyTo!,
                                 type: repliedMessageType ?? MessageType.text,
                                 mediaUrl: mediaUrl,
+                                textColor: tunc.onReceivedBubble,
                               ),
                             ],
                           ),
@@ -98,18 +98,18 @@ class SenderMessageCard extends StatelessWidget {
                         message: message,
                         type: type,
                         mediaUrl: mediaUrl,
+                        textColor: tunc.onReceivedBubble,
                       ),
                     ],
                   ),
                 ),
                 Positioned(
-                  bottom: 4,
-                  right: 10,
+                  bottom: 6,
+                  right: 12,
                   child: Text(
                     date,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: Colors.white60,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: tunc.onReceivedBubble.withValues(alpha: .6),
                     ),
                   ),
                 ),

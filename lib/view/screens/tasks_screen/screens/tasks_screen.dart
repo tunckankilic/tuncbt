@@ -39,16 +39,16 @@ class _TasksScreenState extends State<TasksScreen> {
     if (!mounted) return;
 
     try {
-      print('TasksScreen: TeamController başlatılıyor...');
+      debugPrint('TasksScreen: TeamController başlatılıyor...');
       final teamController = Get.find<TeamController>();
       if (!teamController.isInitialized) {
         await teamController.initializeTeamData();
       }
-      print(
+      debugPrint(
           'TasksScreen: TeamController başlatma durumu: ${teamController.isInitialized}');
     } catch (e) {
-      print('TasksScreen Error: $e');
-      print('Stack trace: ${StackTrace.current}');
+      debugPrint('TasksScreen Error: $e');
+      debugPrint('Stack trace: ${StackTrace.current}');
     } finally {
       if (mounted) {
         setState(() {
@@ -61,7 +61,7 @@ class _TasksScreenState extends State<TasksScreen> {
   @override
   Widget build(BuildContext context) {
     final teamController = Get.find<TeamController>();
-    print(
+    debugPrint(
         'TasksScreen build: TeamController durumu - initialized: ${teamController.isInitialized}, error: ${teamController.error}');
 
     if (_isInitializing || teamController.isLoading) {
@@ -115,7 +115,7 @@ class _TasksScreenState extends State<TasksScreen> {
             Icon(
               Icons.group_off,
               size: 64.sp,
-              color: Colors.grey,
+              color: AppTheme.lightTextColor,
             ),
             SizedBox(height: 16.h),
             Text(
@@ -131,7 +131,7 @@ class _TasksScreenState extends State<TasksScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16.sp,
-                color: Colors.grey,
+                color: AppTheme.lightTextColor,
               ),
             ),
           ],
@@ -185,7 +185,7 @@ class _TasksScreenState extends State<TasksScreen> {
             child: Icon(
               Icons.task_alt,
               size: 80.sp,
-              color: Colors.white.withOpacity(0.7),
+              color: Colors.white.withValues(alpha: 0.7),
             ),
           ),
         ),
@@ -239,7 +239,7 @@ class _TasksScreenState extends State<TasksScreen> {
                               .length
                               .toString(),
                           icon: Icons.check_circle,
-                          color: Colors.green,
+                          color: AppTheme.successColor,
                         ),
                       ),
                     ],
@@ -255,7 +255,7 @@ class _TasksScreenState extends State<TasksScreen> {
                               .length
                               .toString(),
                           icon: Icons.pending_actions,
-                          color: Colors.orange,
+                          color: AppTheme.warningColor,
                         ),
                       ),
                       SizedBox(width: isLargeTablet ? 24.0 : 16.w),
@@ -289,7 +289,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   Icon(
                     Icons.assignment_outlined,
                     size: 64.sp,
-                    color: Colors.grey,
+                    color: AppTheme.lightTextColor,
                   ),
                   SizedBox(height: 16.h),
                   Text(
@@ -305,7 +305,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14.sp,
-                      color: Colors.grey,
+                      color: AppTheme.lightTextColor,
                     ),
                   ),
                 ],
@@ -318,7 +318,7 @@ class _TasksScreenState extends State<TasksScreen> {
       final tasks = controller.tasks.toList();
       final screenWidth = MediaQuery.of(context).size.width;
 
-      print('Tasks Screen Width: $screenWidth');
+      debugPrint('Tasks Screen Width: $screenWidth');
 
       // Tablet algılama ve responsive grid
       if (screenWidth >= 600) {

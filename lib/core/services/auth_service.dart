@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -45,7 +46,7 @@ class AuthService extends GetxService {
   }
 
   Future<void> _handleAuthStateChange(User? user) async {
-    print('AuthService: Auth state değişti - User: ${user?.uid}');
+    debugPrint('AuthService: Auth state değişti - User: ${user?.uid}');
 
     firebaseUser.value = user;
 
@@ -73,7 +74,7 @@ class AuthService extends GetxService {
         authStatus.value = AuthStatus.authenticatedWithoutTeam;
       }
     } catch (e) {
-      print('AuthService Error: $e');
+      debugPrint('AuthService Error: $e');
       authStatus.value = AuthStatus.unauthenticated;
     } finally {
       isLoading.value = false;
@@ -86,19 +87,19 @@ class AuthService extends GetxService {
 
       if (userDoc.exists) {
         currentUser.value = UserModel.fromFirestore(userDoc);
-        print(
+        debugPrint(
             'AuthService: Kullanıcı verileri yüklendi - ${currentUser.value?.name}');
       } else {
-        print('AuthService: Kullanıcı dokümanı bulunamadı');
+        debugPrint('AuthService: Kullanıcı dokümanı bulunamadı');
 
         // Eğer kayıt işlemi devam ediyorsa, bekle
         if (_registrationInProgress) {
-          print(
+          debugPrint(
               'AuthService: Kayıt işlemi devam ediyor, otomatik çıkış yapılmayacak');
           return;
         }
 
-        print(
+        debugPrint(
             'AuthService: Kullanıcı Firebase Auth\'da var ama Firestore\'da yok - Otomatik çıkış yapılıyor');
 
         // Kullanıcı Firebase Auth'da var ama Firestore'da yok
@@ -109,12 +110,12 @@ class AuthService extends GetxService {
         return;
       }
     } catch (e) {
-      print('AuthService: Kullanıcı verileri yüklenirken hata: $e');
+      debugPrint('AuthService: Kullanıcı verileri yüklenirken hata: $e');
       currentUser.value = null;
 
       // Kayıt işlemi devam ediyorsa çıkış yapma
       if (_registrationInProgress) {
-        print(
+        debugPrint(
             'AuthService: Kayıt işlemi devam ediyor, hata durumunda da çıkış yapılmayacak');
         return;
       }
@@ -123,7 +124,7 @@ class AuthService extends GetxService {
       try {
         await _auth.signOut();
       } catch (signOutError) {
-        print('AuthService: Çıkış yapılırken hata: $signOutError');
+        debugPrint('AuthService: Çıkış yapılırken hata: $signOutError');
       }
     }
   }
@@ -162,9 +163,9 @@ class AuthService extends GetxService {
       }
 
       hasTeam.value = true;
-      print('AuthService: Takım durumu - HasTeam: ${hasTeam.value}');
+      debugPrint('AuthService: Takım durumu - HasTeam: ${hasTeam.value}');
     } catch (e) {
-      print('AuthService: Takım durumu kontrolünde hata: $e');
+      debugPrint('AuthService: Takım durumu kontrolünde hata: $e');
       hasTeam.value = false;
     }
   }
@@ -175,7 +176,7 @@ class AuthService extends GetxService {
       await _auth.signOut();
       // Auth state change listener otomatik olarak handle edecek
     } catch (e) {
-      print('AuthService: Çıkış hatası: $e');
+      debugPrint('AuthService: Çıkış hatası: $e');
       rethrow;
     }
   }
@@ -190,7 +191,7 @@ class AuthService extends GetxService {
   // Kayıt işlemi kontrolü için metodlar
   void setRegistrationInProgress(bool value) {
     _registrationInProgress = value;
-    print('AuthService: Kayıt işlemi bayrağı: $_registrationInProgress');
+    debugPrint('AuthService: Kayıt işlemi bayrağı: $_registrationInProgress');
   }
 
   // Getter methods

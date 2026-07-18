@@ -1,3 +1,4 @@
+import 'package:tuncbt/core/config/constants.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -177,11 +178,11 @@ class ChatController extends GetxController {
       isRecording.value = true;
       _startRecordingTimer();
     } catch (e) {
-      print('Recording error: $e');
+      debugPrint('Recording error: $e');
       Get.snackbar(
         AppLocalizations.of(Get.context!)!.recordingError,
         AppLocalizations.of(Get.context!)!.recordingStartError,
-        backgroundColor: Colors.red.withOpacity(0.1),
+        backgroundColor: AppTheme.errorColor.withValues(alpha: 0.1),
       );
     }
   }
@@ -196,11 +197,11 @@ class ChatController extends GetxController {
       isRecording.value = false;
       return filePath;
     } catch (e) {
-      print('Stop recording error: $e');
+      debugPrint('Stop recording error: $e');
       Get.snackbar(
         AppLocalizations.of(Get.context!)!.recordingError,
         AppLocalizations.of(Get.context!)!.recordingStopError,
-        backgroundColor: Colors.red.withOpacity(0.1),
+        backgroundColor: AppTheme.errorColor.withValues(alpha: 0.1),
       );
       return null;
     }
@@ -214,7 +215,7 @@ class ChatController extends GetxController {
         isRecorderInit.value = true;
       }
     } catch (e) {
-      print('Audio initialization error: $e');
+      debugPrint('Audio initialization error: $e');
     }
   }
 
@@ -238,7 +239,7 @@ class ChatController extends GetxController {
 
       return UserModel.fromFirestore(userData);
     } catch (e) {
-      print('Error getting user data: $e');
+      debugPrint('Error getting user data: $e');
       return null;
     }
   }
@@ -309,13 +310,13 @@ class ChatController extends GetxController {
         'lastSeen': FieldValue.serverTimestamp(),
       });
     } catch (e) {
-      print('Error updating user status: $e');
+      debugPrint('Error updating user status: $e');
     }
   }
 
   Stream<List<Message>> getChatStream(String receiverId) {
     final chatRoomId = getChatRoomId(receiverId);
-    print('ChatRoomId: $chatRoomId'); // Debug için
+    debugPrint('ChatRoomId: $chatRoomId'); // Debug için
 
     return _firestore
         .collection('chats')
@@ -324,10 +325,10 @@ class ChatController extends GetxController {
         .orderBy('timestamp', descending: false)
         .snapshots()
         .map((snapshot) {
-      print('Snapshot data: ${snapshot.docs.length}'); // Debug için
+      debugPrint('Snapshot data: ${snapshot.docs.length}'); // Debug için
       return snapshot.docs.map((doc) {
         final data = doc.data();
-        print('Message data: $data'); // Debug için
+        debugPrint('Message data: $data'); // Debug için
         return Message.fromMap(data);
       }).toList();
     });
@@ -336,7 +337,7 @@ class ChatController extends GetxController {
   String getChatRoomId(String receiverId) {
     final currentUserId = _auth.currentUser?.uid;
     if (currentUserId == null || receiverId.isEmpty) {
-      print('Invalid user IDs for chat room');
+      debugPrint('Invalid user IDs for chat room');
       return '';
     }
 
@@ -345,7 +346,7 @@ class ChatController extends GetxController {
     users.sort();
     final chatRoomId = users.join('_');
 
-    print('Generated chat room ID: $chatRoomId'); // Debug için
+    debugPrint('Generated chat room ID: $chatRoomId'); // Debug için
     return chatRoomId;
   }
 
@@ -370,14 +371,14 @@ class ChatController extends GetxController {
       // 1. Input kontrolü
       final messageText = messageController.text.trim();
       if (messageText.isEmpty) {
-        print('Message text is empty');
+        debugPrint('Message text is empty');
         return;
       }
 
       // 2. Kullanıcı kontrolü
       final currentUserId = _auth.currentUser?.uid;
       if (currentUserId == null) {
-        print('Current user is null');
+        debugPrint('Current user is null');
         throw Exception(AppLocalizations.of(context)!.sessionExpired);
       }
 
@@ -386,11 +387,11 @@ class ChatController extends GetxController {
       final timestamp = DateTime.now();
       final chatRoomId = getChatRoomId(receiverUserId);
 
-      print('Debug info:');
-      print('Message ID: $messageId');
-      print('Chat Room ID: $chatRoomId');
-      print('Current User ID: $currentUserId');
-      print('Receiver ID: $receiverUserId');
+      debugPrint('Debug info:');
+      debugPrint('Message ID: $messageId');
+      debugPrint('Chat Room ID: $chatRoomId');
+      debugPrint('Current User ID: $currentUserId');
+      debugPrint('Receiver ID: $receiverUserId');
 
       // 4. Message oluşturma
       final message = Message(
@@ -426,11 +427,12 @@ class ChatController extends GetxController {
       messageController.clear();
       messageReply.value = null;
 
-      print('Message sent successfully');
+      debugPrint('Message sent successfully');
     } catch (e, stackTrace) {
-      print('Error sending message: $e');
-      print('Stack trace: $stackTrace');
+      debugPrint('Error sending message: $e');
+      debugPrint('Stack trace: $stackTrace');
 
+      if (!context.mounted) return;
       String errorMessage = AppLocalizations.of(context)!.failedToSendMessage;
       if (e is FirebaseException) {
         errorMessage = _getFirebaseErrorMessage(context, e.code);
@@ -439,7 +441,7 @@ class ChatController extends GetxController {
       Get.snackbar(
         AppLocalizations.of(context)!.errorTitleChat,
         errorMessage,
-        backgroundColor: Colors.red.withOpacity(0.1),
+        backgroundColor: AppTheme.errorColor.withValues(alpha: 0.1),
         duration: const Duration(seconds: 3),
         snackPosition: SnackPosition.TOP,
       );
@@ -477,13 +479,13 @@ class ChatController extends GetxController {
     try {
       final currentUserId = _auth.currentUser?.uid;
       if (currentUserId == null) {
-        print('Current user is null in _updateLastMessage');
+        debugPrint('Current user is null in _updateLastMessage');
         return;
       }
 
-      print('Updating last message for chat room: $chatRoomId');
-      print('Sender ID: $currentUserId');
-      print('Receiver ID: ${message.receiverId}');
+      debugPrint('Updating last message for chat room: $chatRoomId');
+      debugPrint('Sender ID: $currentUserId');
+      debugPrint('Receiver ID: ${message.receiverId}');
 
       // Gönderen için güncelle
       await _firestore
@@ -511,9 +513,9 @@ class ChatController extends GetxController {
         'unreadCount': FieldValue.increment(1),
       }, SetOptions(merge: true));
 
-      print('Last message updated successfully');
+      debugPrint('Last message updated successfully');
     } catch (e) {
-      print('Error updating last message: $e');
+      debugPrint('Error updating last message: $e');
       rethrow; // Ana fonksiyonda yakalanması için hatayı yeniden fırlat
     }
   }
@@ -522,14 +524,14 @@ class ChatController extends GetxController {
     try {
       final currentUserId = _auth.currentUser?.uid;
       if (currentUserId == null) {
-        print('User not authenticated');
+        debugPrint('User not authenticated');
         return;
       }
 
       // ChatRoomId oluştururken receiverUserId'yi parametre olarak geçiriyoruz
       final chatRoomId = getChatRoomId(receiverUserId);
       if (chatRoomId.isEmpty) {
-        print('Invalid chat room ID');
+        debugPrint('Invalid chat room ID');
         return;
       }
 
@@ -552,13 +554,13 @@ class ChatController extends GetxController {
         'lastMessageRead': DateTime.now(),
       }, SetOptions(merge: true)); // update yerine set with merge kullanıyoruz
 
-      print('Message marked as read successfully');
+      debugPrint('Message marked as read successfully');
     } catch (e) {
-      print('Error setting message seen status: $e');
+      debugPrint('Error setting message seen status: $e');
       // Hata detaylarını logla
       if (e is FirebaseException) {
-        print('Firebase error code: ${e.code}');
-        print('Firebase error message: ${e.message}');
+        debugPrint('Firebase error code: ${e.code}');
+        debugPrint('Firebase error message: ${e.message}');
       }
     }
   }
@@ -595,9 +597,9 @@ class ChatController extends GetxController {
       }
       await batch.commit();
 
-      print('All messages marked as read');
+      debugPrint('All messages marked as read');
     } catch (e) {
-      print('Error marking all messages as read: $e');
+      debugPrint('Error marking all messages as read: $e');
     }
   }
 
@@ -644,11 +646,12 @@ class ChatController extends GetxController {
       // Reply durumunu sıfırla
       messageReply.value = null;
     } catch (e) {
-      print('Error sending file message: $e');
+      debugPrint('Error sending file message: $e');
+      if (!context.mounted) return;
       Get.snackbar(
         AppLocalizations.of(context)!.error,
         AppLocalizations.of(context)!.failedToSendFile,
-        backgroundColor: Colors.red.withOpacity(0.1),
+        backgroundColor: AppTheme.errorColor.withValues(alpha: 0.1),
         duration: const Duration(seconds: 3),
       );
     }
@@ -677,7 +680,7 @@ class ChatController extends GetxController {
       // Download URL'ini al ve döndür
       return await fileRef.getDownloadURL();
     } catch (e) {
-      print('Error uploading file: $e');
+      debugPrint('Error uploading file: $e');
       rethrow;
     }
   }
@@ -747,19 +750,21 @@ class ChatController extends GetxController {
       messageReply.value = null;
 
       // Başarılı gönderim bildirimi (isteğe bağlı)
+      if (!context.mounted) return;
       Get.snackbar(
         AppLocalizations.of(context)!.success,
         AppLocalizations.of(context)!.gifSentSuccessfully,
-        backgroundColor: Colors.green.withOpacity(0.1),
+        backgroundColor: AppTheme.successColor.withValues(alpha: 0.1),
         duration: const Duration(seconds: 2),
         snackPosition: SnackPosition.BOTTOM,
       );
     } catch (e) {
-      print('Error sending GIF: $e'); // Hata ayıklama için
+      debugPrint('Error sending GIF: $e'); // Hata ayıklama için
+      if (!context.mounted) return;
       Get.snackbar(
         AppLocalizations.of(context)!.error,
         AppLocalizations.of(context)!.failedToSendGIF,
-        backgroundColor: Colors.red.withOpacity(0.1),
+        backgroundColor: AppTheme.errorColor.withValues(alpha: 0.1),
         duration: const Duration(seconds: 3),
         snackPosition: SnackPosition.TOP,
       );
@@ -785,7 +790,7 @@ class ChatController extends GetxController {
     String? repliedTo,
     MessageType? repliedMessageType,
   }) {
-    print(
+    debugPrint(
         'onMessageSwipe - Message: $message, MediaUrl: $mediaUrl, Type: $messageEnum');
     final replyMessage =
         messageEnum == MessageType.text ? message : (mediaUrl ?? message);
@@ -830,7 +835,7 @@ class ChatController extends GetxController {
           .doc(messageId)
           .update({'isRead': true});
     } catch (e) {
-      print('Error marking message as read: $e');
+      debugPrint('Error marking message as read: $e');
     }
   }
 
@@ -859,6 +864,7 @@ class ChatController extends GetxController {
     if (isRecording.value) {
       final audioPath = await stopRecording();
       if (audioPath != null) {
+        if (!context.mounted) return;
         await sendFileMessage(
           context,
           File(audioPath),
@@ -921,6 +927,7 @@ class ChatController extends GetxController {
       }
 
       if (file != null) {
+        if (!context.mounted) return;
         await sendFileMessage(
           context,
           file,
@@ -930,11 +937,12 @@ class ChatController extends GetxController {
         );
       }
     } catch (e) {
-      print('Dosya seçme hatası: $e');
+      debugPrint('Dosya seçme hatası: $e');
+      if (!context.mounted) return;
       Get.snackbar(
         AppLocalizations.of(context)!.error,
         AppLocalizations.of(context)!.filePickingError,
-        backgroundColor: Colors.red.withOpacity(0.1),
+        backgroundColor: AppTheme.errorColor.withValues(alpha: 0.1),
       );
     } finally {
       isPickingFile.value = false;
@@ -945,18 +953,19 @@ class ChatController extends GetxController {
       BuildContext context, String receiverUserId, bool isGroupChat) {
     if (isPickingFile.value) return;
 
+    final scheme = Theme.of(context).colorScheme;
     Get.bottomSheet(
       Container(
         padding: const EdgeInsets.symmetric(vertical: 20),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHigh,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.photo, color: Color(0xFF128C7E)),
+              leading: Icon(Icons.photo, color: scheme.primary),
               title: Text(AppLocalizations.of(context)!.photo),
               onTap: () {
                 Get.back();
@@ -965,7 +974,7 @@ class ChatController extends GetxController {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.videocam, color: Color(0xFF128C7E)),
+              leading: Icon(Icons.videocam, color: scheme.primary),
               title: Text(AppLocalizations.of(context)!.video),
               onTap: () {
                 Get.back();
@@ -1005,11 +1014,11 @@ class ChatController extends GetxController {
         await _updateLastMessage(chatRoomId, lastMessage);
       }
     } catch (e) {
-      print('Error deleting message: $e');
+      debugPrint('Error deleting message: $e');
       Get.snackbar(
         AppLocalizations.of(Get.context!)!.error,
         AppLocalizations.of(Get.context!)!.messageDeletionError,
-        backgroundColor: Colors.red.withOpacity(0.1),
+        backgroundColor: AppTheme.errorColor.withValues(alpha: 0.1),
       );
     }
   }
@@ -1027,14 +1036,14 @@ class ChatController extends GetxController {
       Get.snackbar(
         AppLocalizations.of(Get.context!)!.success,
         AppLocalizations.of(Get.context!)!.userBlocked,
-        backgroundColor: Colors.green.withOpacity(0.1),
+        backgroundColor: AppTheme.successColor.withValues(alpha: 0.1),
       );
     } catch (e) {
-      print('Error blocking user: $e');
+      debugPrint('Error blocking user: $e');
       Get.snackbar(
         AppLocalizations.of(Get.context!)!.error,
         AppLocalizations.of(Get.context!)!.userBlockError,
-        backgroundColor: Colors.red.withOpacity(0.1),
+        backgroundColor: AppTheme.errorColor.withValues(alpha: 0.1),
       );
     }
   }
@@ -1051,14 +1060,14 @@ class ChatController extends GetxController {
       Get.snackbar(
         AppLocalizations.of(Get.context!)!.success,
         AppLocalizations.of(Get.context!)!.userUnblocked,
-        backgroundColor: Colors.green.withOpacity(0.1),
+        backgroundColor: AppTheme.successColor.withValues(alpha: 0.1),
       );
     } catch (e) {
-      print('Error unblocking user: $e');
+      debugPrint('Error unblocking user: $e');
       Get.snackbar(
         AppLocalizations.of(Get.context!)!.error,
         AppLocalizations.of(Get.context!)!.userUnblockError,
-        backgroundColor: Colors.red.withOpacity(0.1),
+        backgroundColor: AppTheme.errorColor.withValues(alpha: 0.1),
       );
     }
   }
@@ -1074,7 +1083,7 @@ class ChatController extends GetxController {
           List<String>.from(userDoc.data()?['blockedUsers'] ?? []);
       return blockedUsers.contains(userId);
     } catch (e) {
-      print('Error checking blocked status: $e');
+      debugPrint('Error checking blocked status: $e');
       return false;
     }
   }
@@ -1101,7 +1110,7 @@ class ChatController extends GetxController {
           .map((doc) => UserModel.fromFirestore(doc))
           .toList();
     } catch (e) {
-      print('Error getting team members: $e');
+      debugPrint('Error getting team members: $e');
       return [];
     }
   }
@@ -1143,9 +1152,9 @@ class ChatController extends GetxController {
         'lastMessageType': 'system',
       });
 
-      print('Group created successfully');
+      debugPrint('Group created successfully');
     } catch (e) {
-      print('Error creating group: $e');
+      debugPrint('Error creating group: $e');
       rethrow;
     }
   }
@@ -1180,9 +1189,9 @@ class ChatController extends GetxController {
         'timestamp': FieldValue.serverTimestamp(),
       });
 
-      print('Members added to group successfully');
+      debugPrint('Members added to group successfully');
     } catch (e) {
-      print('Error adding members to group: $e');
+      debugPrint('Error adding members to group: $e');
       rethrow;
     }
   }
@@ -1219,10 +1228,10 @@ class ChatController extends GetxController {
         'timestamp': FieldValue.serverTimestamp(),
       });
 
-      print('Member removed from group successfully');
+      debugPrint('Member removed from group successfully');
     } catch (e, stackTrace) {
-      print('Error removing member from group: $e');
-      print('Stack trace: $stackTrace');
+      debugPrint('Error removing member from group: $e');
+      debugPrint('Stack trace: $stackTrace');
 
       String errorMessage =
           AppLocalizations.of(Get.context!)!.failedToRemoveMember;
@@ -1233,7 +1242,7 @@ class ChatController extends GetxController {
       Get.snackbar(
         AppLocalizations.of(Get.context!)!.errorTitleGroup,
         errorMessage,
-        backgroundColor: Colors.red.withOpacity(0.1),
+        backgroundColor: AppTheme.errorColor.withValues(alpha: 0.1),
       );
     }
   }
@@ -1270,10 +1279,10 @@ class ChatController extends GetxController {
         'timestamp': FieldValue.serverTimestamp(),
       });
 
-      print('User made group admin successfully');
+      debugPrint('User made group admin successfully');
     } catch (e, stackTrace) {
-      print('Error making user group admin: $e');
-      print('Stack trace: $stackTrace');
+      debugPrint('Error making user group admin: $e');
+      debugPrint('Stack trace: $stackTrace');
 
       String errorMessage =
           AppLocalizations.of(Get.context!)!.failedToPromoteAdmin;
@@ -1284,7 +1293,7 @@ class ChatController extends GetxController {
       Get.snackbar(
         AppLocalizations.of(Get.context!)!.errorTitleGroup,
         errorMessage,
-        backgroundColor: Colors.red.withOpacity(0.1),
+        backgroundColor: AppTheme.errorColor.withValues(alpha: 0.1),
       );
     }
   }
@@ -1364,7 +1373,7 @@ class ChatController extends GetxController {
           .doc(groupId)
           .delete();
     } catch (e) {
-      print('Error leaving group: $e');
+      debugPrint('Error leaving group: $e');
       throw 'Failed to leave group';
     }
   }
@@ -1395,7 +1404,7 @@ class ChatController extends GetxController {
 
       return members;
     } catch (e) {
-      print('Error getting group members: $e');
+      debugPrint('Error getting group members: $e');
       return [];
     }
   }

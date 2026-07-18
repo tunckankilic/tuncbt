@@ -1,3 +1,4 @@
+import 'package:tuncbt/core/config/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -12,7 +13,7 @@ import 'package:tuncbt/view/screens/chat/chat_bindings.dart';
 class ChatIndexScreen extends StatelessWidget {
   static const routeName = '/chat-index';
 
-  const ChatIndexScreen({Key? key}) : super(key: key);
+  const ChatIndexScreen({super.key});
 
   Future<void> _markAsRead(String otherUserId) async {
     final currentUserId = FirebaseAuth.instance.currentUser?.uid;
@@ -28,7 +29,7 @@ class ChatIndexScreen extends StatelessWidget {
         'unreadCount': 0,
       });
     } catch (e) {
-      print('Error marking messages as read: $e');
+      debugPrint('Error marking messages as read: $e');
     }
   }
 
@@ -78,12 +79,12 @@ class ChatIndexScreen extends StatelessWidget {
                         UserModel.fromFirestore(teamMembers.docs[index]);
                     return ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: Colors.grey[200],
+                        backgroundColor: AppTheme.surfaceVariantColor,
                         backgroundImage: member.imageUrl.isNotEmpty
                             ? CachedNetworkImageProvider(member.imageUrl)
                             : null,
                         child: member.imageUrl.isEmpty
-                            ? const Icon(Icons.person, color: Colors.grey)
+                            ? const Icon(Icons.person, color: AppTheme.lightTextColor)
                             : null,
                       ),
                       title: Text(member.name),
@@ -127,12 +128,12 @@ class ChatIndexScreen extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.message_outlined, size: 64, color: Colors.grey[400]),
+                Icon(Icons.message_outlined, size: 64, color: AppTheme.outlineVariantColor),
                 const SizedBox(height: 16),
                 Text(
                   AppLocalizations.of(context)!.noChats,
                   style: TextStyle(
-                    color: Colors.grey[600],
+                    color: AppTheme.lightTextColor,
                     fontSize: 16,
                   ),
                 ),
@@ -167,12 +168,12 @@ class ChatIndexScreen extends StatelessWidget {
 
                 return ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: Colors.grey[200],
+                    backgroundColor: AppTheme.surfaceVariantColor,
                     backgroundImage: user.imageUrl.isNotEmpty
                         ? CachedNetworkImageProvider(user.imageUrl)
                         : null,
                     child: user.imageUrl.isEmpty
-                        ? const Icon(Icons.person, color: Colors.grey)
+                        ? const Icon(Icons.person, color: AppTheme.lightTextColor)
                         : null,
                   ),
                   title: Text(user.name),
@@ -190,7 +191,7 @@ class ChatIndexScreen extends StatelessWidget {
                           timeago.format(lastMessageTime, locale: 'tr'),
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey[600],
+                            color: AppTheme.lightTextColor,
                           ),
                         ),
                     ],
@@ -202,7 +203,7 @@ class ChatIndexScreen extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: const BoxDecoration(
-                            color: Colors.red,
+                            color: AppTheme.errorColor,
                             shape: BoxShape.circle,
                           ),
                           child: Text(

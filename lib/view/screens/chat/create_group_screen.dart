@@ -1,3 +1,4 @@
+import 'package:tuncbt/core/config/constants.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -11,7 +12,7 @@ import '../../../l10n/app_localizations.dart';
 class CreateGroupScreen extends StatefulWidget {
   static const routeName = '/create-group';
 
-  const CreateGroupScreen({Key? key}) : super(key: key);
+  const CreateGroupScreen({super.key});
 
   @override
   State<CreateGroupScreen> createState() => _CreateGroupScreenState();
@@ -45,7 +46,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
       Get.snackbar(
         AppLocalizations.of(context)!.error,
         AppLocalizations.of(context)!.selectMembers,
-        backgroundColor: Colors.red.withOpacity(0.1),
+        backgroundColor: AppTheme.errorColor.withValues(alpha: 0.1),
       );
       return;
     }
@@ -58,17 +59,19 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
         imageFile: _groupImage,
       );
 
+      if (!mounted) return;
       Get.back();
       Get.snackbar(
         AppLocalizations.of(context)!.success,
         AppLocalizations.of(context)!.groupCreated,
-        backgroundColor: Colors.green.withOpacity(0.1),
+        backgroundColor: AppTheme.successColor.withValues(alpha: 0.1),
       );
     } catch (e) {
+      if (!mounted) return;
       Get.snackbar(
         AppLocalizations.of(context)!.error,
         AppLocalizations.of(context)!.groupCreationError,
-        backgroundColor: Colors.red.withOpacity(0.1),
+        backgroundColor: AppTheme.errorColor.withValues(alpha: 0.1),
       );
     }
   }
@@ -99,12 +102,12 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                 onTap: _pickImage,
                 child: CircleAvatar(
                   radius: 50,
-                  backgroundColor: Colors.grey[200],
+                  backgroundColor: AppTheme.surfaceVariantColor,
                   backgroundImage:
                       _groupImage != null ? FileImage(_groupImage!) : null,
                   child: _groupImage == null
                       ? const Icon(Icons.camera_alt,
-                          size: 40, color: Colors.grey)
+                          size: 40, color: AppTheme.lightTextColor)
                       : null,
                 ),
               ),
@@ -173,12 +176,12 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                             title: Text(user.name),
                             subtitle: Text(user.position),
                             secondary: CircleAvatar(
-                              backgroundColor: Colors.grey[200],
+                              backgroundColor: AppTheme.surfaceVariantColor,
                               backgroundImage: user.imageUrl.isNotEmpty
                                   ? CachedNetworkImageProvider(user.imageUrl)
                                   : null,
                               child: user.imageUrl.isEmpty
-                                  ? const Icon(Icons.person, color: Colors.grey)
+                                  ? const Icon(Icons.person, color: AppTheme.lightTextColor)
                                   : null,
                             ),
                           );

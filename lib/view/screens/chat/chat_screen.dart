@@ -12,9 +12,9 @@ class ChatScreen extends GetView<ChatController> {
   final UserModel receiver;
 
   const ChatScreen({
-    Key? key,
+    super.key,
     required this.receiver,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

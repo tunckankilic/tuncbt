@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'package:get/get.dart';
@@ -61,8 +62,8 @@ class OperationQueueService extends GetxService {
       final operation = _operationQueue.first;
       currentOperation.value = operation.type.toString();
 
-      print('OperationQueueService: İşlem başlatılıyor - ${operation.type}');
-      print('OperationQueueService: İşlem verisi - ${operation.data}');
+      debugPrint('OperationQueueService: İşlem başlatılıyor - ${operation.type}');
+      debugPrint('OperationQueueService: İşlem verisi - ${operation.data}');
 
       bool success = false;
       switch (operation.type) {
@@ -87,9 +88,9 @@ class OperationQueueService extends GetxService {
       _operationQueue.removeFirst();
       queueLength.value = _operationQueue.length;
 
-      print('OperationQueueService: İşlem tamamlandı - Başarı: $success');
+      debugPrint('OperationQueueService: İşlem tamamlandı - Başarı: $success');
     } catch (e) {
-      print('OperationQueueService: İşlem hatası - $e');
+      debugPrint('OperationQueueService: İşlem hatası - $e');
       if (_operationQueue.isNotEmpty) {
         _operationQueue.first.completer.completeError(e);
         _operationQueue.removeFirst();
@@ -113,7 +114,7 @@ class OperationQueueService extends GetxService {
     ));
 
     queueLength.value = _operationQueue.length;
-    print(
+    debugPrint(
         'OperationQueueService: İşlem kuyruğa eklendi - $type, Kuyruk uzunluğu: ${queueLength.value}');
 
     return completer.future;
@@ -129,14 +130,14 @@ class OperationQueueService extends GetxService {
       // Önce mevcut üyelik kontrolü
       final existingMembership = await _checkExistingMembership(teamId, userId);
       if (existingMembership) {
-        print('OperationQueueService: Kullanıcı zaten takım üyesi');
+        debugPrint('OperationQueueService: Kullanıcı zaten takım üyesi');
         return false;
       }
 
       // Takım kapasitesi kontrolü
       final teamCapacity = await _checkTeamCapacity(teamId);
       if (!teamCapacity) {
-        print('OperationQueueService: Takım kapasitesi dolu');
+        debugPrint('OperationQueueService: Takım kapasitesi dolu');
         return false;
       }
 
@@ -146,10 +147,10 @@ class OperationQueueService extends GetxService {
       // Kullanıcı bilgilerini güncelle
       await _updateUserTeamInfo(userId, teamId, role);
 
-      print('OperationQueueService: Takıma katılma işlemi başarılı');
+      debugPrint('OperationQueueService: Takıma katılma işlemi başarılı');
       return true;
     } catch (e) {
-      print('OperationQueueService: Takıma katılma hatası - $e');
+      debugPrint('OperationQueueService: Takıma katılma hatası - $e');
       return false;
     }
   }
@@ -166,10 +167,10 @@ class OperationQueueService extends GetxService {
       // Kullanıcı bilgilerini temizle
       await _clearUserTeamInfo(userId);
 
-      print('OperationQueueService: Takımdan ayrılma işlemi başarılı');
+      debugPrint('OperationQueueService: Takımdan ayrılma işlemi başarılı');
       return true;
     } catch (e) {
-      print('OperationQueueService: Takımdan ayrılma hatası - $e');
+      debugPrint('OperationQueueService: Takımdan ayrılma hatası - $e');
       return false;
     }
   }
@@ -187,10 +188,10 @@ class OperationQueueService extends GetxService {
       // Kullanıcı rolünü güncelle
       await _updateUserRole(userId, newRole);
 
-      print('OperationQueueService: Rol güncelleme işlemi başarılı');
+      debugPrint('OperationQueueService: Rol güncelleme işlemi başarılı');
       return true;
     } catch (e) {
-      print('OperationQueueService: Rol güncelleme hatası - $e');
+      debugPrint('OperationQueueService: Rol güncelleme hatası - $e');
       return false;
     }
   }
@@ -207,10 +208,10 @@ class OperationQueueService extends GetxService {
       // Kullanıcı bilgilerini temizle
       await _clearUserTeamInfo(userId);
 
-      print('OperationQueueService: Kullanıcı çıkarma işlemi başarılı');
+      debugPrint('OperationQueueService: Kullanıcı çıkarma işlemi başarılı');
       return true;
     } catch (e) {
-      print('OperationQueueService: Kullanıcı çıkarma hatası - $e');
+      debugPrint('OperationQueueService: Kullanıcı çıkarma hatası - $e');
       return false;
     }
   }
@@ -224,10 +225,10 @@ class OperationQueueService extends GetxService {
       // Takım ayarlarını güncelle
       await _updateTeamSettings(teamId, settings);
 
-      print('OperationQueueService: Takım ayarları güncelleme işlemi başarılı');
+      debugPrint('OperationQueueService: Takım ayarları güncelleme işlemi başarılı');
       return true;
     } catch (e) {
-      print('OperationQueueService: Takım ayarları güncelleme hatası - $e');
+      debugPrint('OperationQueueService: Takım ayarları güncelleme hatası - $e');
       return false;
     }
   }
@@ -244,7 +245,7 @@ class OperationQueueService extends GetxService {
 
       return memberDoc.exists && (memberDoc.data()?['isActive'] ?? false);
     } catch (e) {
-      print('OperationQueueService: Üyelik kontrolü hatası - $e');
+      debugPrint('OperationQueueService: Üyelik kontrolü hatası - $e');
       return false;
     }
   }
@@ -262,7 +263,7 @@ class OperationQueueService extends GetxService {
 
       return currentMembers < maxMembers;
     } catch (e) {
-      print('OperationQueueService: Takım kapasitesi kontrolü hatası - $e');
+      debugPrint('OperationQueueService: Takım kapasitesi kontrolü hatası - $e');
       return false;
     }
   }
@@ -362,14 +363,14 @@ class OperationQueueService extends GetxService {
 
   // Debug methods
   void debugPrintQueue() {
-    print('OperationQueueService: Kuyruk durumu:');
-    print('İşlem sayısı: ${_operationQueue.length}');
-    print('İşleniyor: ${isProcessing.value}');
-    print('Mevcut işlem: ${currentOperation.value}');
+    debugPrint('OperationQueueService: Kuyruk durumu:');
+    debugPrint('İşlem sayısı: ${_operationQueue.length}');
+    debugPrint('İşleniyor: ${isProcessing.value}');
+    debugPrint('Mevcut işlem: ${currentOperation.value}');
 
     var index = 0;
     for (final operation in _operationQueue) {
-      print('[$index] ${operation.type} - ${operation.timestamp}');
+      debugPrint('[$index] ${operation.type} - ${operation.timestamp}');
       index++;
     }
   }

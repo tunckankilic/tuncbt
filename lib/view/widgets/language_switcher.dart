@@ -7,9 +7,9 @@ class LanguageSwitcher extends StatelessWidget {
   final bool isLargeTablet;
 
   const LanguageSwitcher({
-    Key? key,
+    super.key,
     this.isLargeTablet = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

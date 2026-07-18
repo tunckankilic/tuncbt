@@ -9,7 +9,7 @@ import 'package:tuncbt/l10n/app_localizations.dart';
 class InviteMembersScreen extends StatelessWidget {
   static const routeName = '/invite-members';
 
-  const InviteMembersScreen({Key? key}) : super(key: key);
+  const InviteMembersScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -96,12 +96,12 @@ class InviteMembersScreen extends StatelessWidget {
                   SizedBox(height: isLargeTablet ? 32.0 : 16.h),
                   ElevatedButton.icon(
                     onPressed: () {
-                      Share.share(
-                        AppLocalizations.of(context)!
+                      SharePlus.instance.share(ShareParams(
+                        text: AppLocalizations.of(context)!
                             .shareReferralCodeMessage(referralCode),
                         subject:
                             AppLocalizations.of(context)!.teamInviteSubject,
-                      );
+                      ));
                     },
                     icon: Icon(
                       Icons.share,

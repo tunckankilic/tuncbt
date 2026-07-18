@@ -8,12 +8,12 @@ class FadeInAnimation extends StatefulWidget {
   final Curve curve;
 
   const FadeInAnimation({
-    Key? key,
+    super.key,
     required this.child,
     this.duration = const Duration(milliseconds: 600),
     this.delay = Duration.zero,
     this.curve = Curves.easeOut,
-  }) : super(key: key);
+  });
 
   @override
   State<FadeInAnimation> createState() => _FadeInAnimationState();
@@ -76,14 +76,14 @@ class SlideInAnimation extends StatefulWidget {
   final Curve curve;
 
   const SlideInAnimation({
-    Key? key,
+    super.key,
     required this.child,
     this.duration = const Duration(milliseconds: 600),
     this.delay = Duration.zero,
     this.begin = const Offset(0, 0.3),
     this.end = Offset.zero,
     this.curve = Curves.easeOut,
-  }) : super(key: key);
+  });
 
   @override
   State<SlideInAnimation> createState() => _SlideInAnimationState();
@@ -159,14 +159,14 @@ class ScaleInAnimation extends StatefulWidget {
   final Curve curve;
 
   const ScaleInAnimation({
-    Key? key,
+    super.key,
     required this.child,
     this.duration = const Duration(milliseconds: 600),
     this.delay = Duration.zero,
     this.begin = 0.8,
     this.end = 1.0,
     this.curve = Curves.elasticOut,
-  }) : super(key: key);
+  });
 
   @override
   State<ScaleInAnimation> createState() => _ScaleInAnimationState();
@@ -240,12 +240,12 @@ class StaggeredListAnimation extends StatelessWidget {
   final Axis direction;
 
   const StaggeredListAnimation({
-    Key? key,
+    super.key,
     required this.children,
     this.duration = const Duration(milliseconds: 600),
     this.itemDelay = const Duration(milliseconds: 100),
     this.direction = Axis.vertical,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -276,13 +276,13 @@ class PulseAnimation extends StatefulWidget {
   final bool repeat;
 
   const PulseAnimation({
-    Key? key,
+    super.key,
     required this.child,
     this.duration = const Duration(milliseconds: 1000),
     this.minScale = 0.95,
     this.maxScale = 1.05,
     this.repeat = true,
-  }) : super(key: key);
+  });
 
   @override
   State<PulseAnimation> createState() => _PulseAnimationState();
@@ -344,12 +344,12 @@ class ShakeAnimation extends StatefulWidget {
   final int count;
 
   const ShakeAnimation({
-    Key? key,
+    super.key,
     required this.child,
     this.duration = const Duration(milliseconds: 500),
     this.offset = 10.0,
     this.count = 3,
-  }) : super(key: key);
+  });
 
   @override
   State<ShakeAnimation> createState() => _ShakeAnimationState();
@@ -412,12 +412,12 @@ class BounceAnimation extends StatefulWidget {
   final double end;
 
   const BounceAnimation({
-    Key? key,
+    super.key,
     required this.child,
     this.duration = const Duration(milliseconds: 800),
     this.begin = 0.0,
     this.end = 1.0,
-  }) : super(key: key);
+  });
 
   @override
   State<BounceAnimation> createState() => _BounceAnimationState();

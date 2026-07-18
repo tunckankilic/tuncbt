@@ -8,11 +8,11 @@ class BottomChatField extends GetView<ChatController> {
   final String receiverUserId;
   final bool isGroupChat;
 
-  BottomChatField({
-    Key? key,
+  const BottomChatField({
+    super.key,
     required this.receiverUserId,
     required this.isGroupChat,
-  }) : super(key: key);
+  });
 
   void _showAttachmentOptions(BuildContext context) {
     controller.showAttachmentOptions(context, receiverUserId, isGroupChat);
@@ -20,19 +20,12 @@ class BottomChatField extends GetView<ChatController> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.3),
-            spreadRadius: 1,
-            blurRadius: 5,
-            offset: const Offset(0, -1),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+      color: scheme.surface,
       child: Column(
         children: [
           Obx(() => controller.messageReply.value != null
@@ -40,61 +33,65 @@ class BottomChatField extends GetView<ChatController> {
               : const SizedBox()),
           Row(
             children: [
-              // Dosya ekleme butonu
+              // Dosya ekleme butonu — 44px daire
               Material(
-                color: Colors.transparent,
+                color: scheme.surfaceContainerHigh,
+                shape: const CircleBorder(),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(25),
+                  customBorder: const CircleBorder(),
                   onTap: () => _showAttachmentOptions(context),
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    child: const Icon(
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Icon(
                       Icons.attach_file,
-                      color: Color(0xFF128C7E),
-                      size: 24,
+                      color: scheme.onSurfaceVariant,
+                      size: 22,
                     ),
                   ),
                 ),
               ),
-              // Mesaj yazma alanı
+              const SizedBox(width: 8),
+              // Mesaj yazma alanı — pill
               Expanded(
                 child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
                   decoration: BoxDecoration(
-                    color: Colors.grey[200],
-                    borderRadius: BorderRadius.circular(25),
+                    color: scheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(999),
                   ),
                   child: Row(
                     children: [
-                      // Emoji butonu
                       Material(
                         color: Colors.transparent,
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(25),
+                          customBorder: const CircleBorder(),
                           onTap: controller.toggleEmojiKeyboardContainer,
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
+                          child: Padding(
+                            padding: const EdgeInsets.all(10),
                             child: Icon(
-                              Icons.emoji_emotions,
-                              color: Colors.grey[600],
-                              size: 24,
+                              Icons.emoji_emotions_outlined,
+                              color: scheme.onSurfaceVariant,
+                              size: 22,
                             ),
                           ),
                         ),
                       ),
-                      // TextField
                       Expanded(
                         child: TextFormField(
                           controller: controller.messageController,
                           onChanged: controller.onMessageChanged,
-                          style: const TextStyle(fontSize: 16),
-                          decoration: const InputDecoration(
+                          style: textTheme.bodyLarge,
+                          decoration: InputDecoration(
                             hintText: 'Mesaj yazın',
-                            hintStyle: TextStyle(color: Colors.grey),
+                            hintStyle: textTheme.bodyLarge
+                                ?.copyWith(color: scheme.onSurfaceVariant),
+                            filled: false,
                             border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 10,
                             ),
                           ),
                         ),
@@ -103,41 +100,36 @@ class BottomChatField extends GetView<ChatController> {
                   ),
                 ),
               ),
-              // Gönder butonu
+              const SizedBox(width: 8),
+              // Gönder butonu — 46px primary daire
               Obx(() {
                 final isShowSend = controller.isShowSendButton.value;
                 final isSending = controller.isSending.value;
+                final enabled = isShowSend && !isSending;
 
                 return Material(
-                  color: Colors.transparent,
+                  color: enabled
+                      ? scheme.primary
+                      : scheme.onSurface.withValues(alpha: .10),
+                  shape: const CircleBorder(),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(25),
-                    onTap: (isShowSend && !isSending)
+                    customBorder: const CircleBorder(),
+                    onTap: enabled
                         ? () => controller.handleSendMessage(
                               context,
                               receiverUserId,
                               isGroupChat,
                             )
                         : null,
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color:
-                            isSending ? Colors.grey : const Color(0xFF128C7E),
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.3),
-                            spreadRadius: 1,
-                            blurRadius: 3,
-                            offset: const Offset(0, 1),
-                          ),
-                        ],
-                      ),
+                    child: SizedBox(
+                      width: 46,
+                      height: 46,
                       child: Icon(
-                        Icons.send,
-                        color: Colors.white,
-                        size: 24,
+                        Icons.send_rounded,
+                        color: enabled
+                            ? scheme.onPrimary
+                            : scheme.onSurface.withValues(alpha: .38),
+                        size: 22,
                       ),
                     ),
                   ),

@@ -1,3 +1,4 @@
+import 'package:tuncbt/core/config/constants.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -73,7 +74,7 @@ class _ReferralInputScreenState extends State<ReferralInputScreen> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        content: Container(
+        content: SizedBox(
           width: isLargeTablet ? 600.0 : null,
           child: Text(
             AppLocalizations.of(context)!.referralCodeDescription,
@@ -123,7 +124,7 @@ class _ReferralInputScreenState extends State<ReferralInputScreen> {
             onPressed: () => Navigator.pop(context, true),
             child: Text(
               AppLocalizations.of(context)!.logout,
-              style: const TextStyle(color: Colors.red),
+              style: const TextStyle(color: AppTheme.errorColor),
             ),
           ),
         ],
@@ -135,7 +136,7 @@ class _ReferralInputScreenState extends State<ReferralInputScreen> {
         final authService = Get.find<AuthService>();
         await authService.signOut();
       } catch (e) {
-        print('Çıkış hatası: $e');
+        debugPrint('Çıkış hatası: $e');
       }
     }
   }
@@ -200,7 +201,7 @@ class _ReferralInputScreenState extends State<ReferralInputScreen> {
                                   : _isValid
                                       ? Icon(
                                           Icons.check_circle,
-                                          color: Colors.green,
+                                          color: AppTheme.successColor,
                                           size: isLargeTablet ? 28.0 : 24.0,
                                         )
                                       : null,

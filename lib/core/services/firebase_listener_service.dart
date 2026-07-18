@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -34,7 +35,7 @@ class FirebaseListenerService extends GetxService {
       return;
     }
 
-    print('FirebaseListenerService: Setting up listeners for team: $teamId');
+    debugPrint('FirebaseListenerService: Setting up listeners for team: $teamId');
 
     // Cancel existing listeners
     _cancelAllSubscriptions();
@@ -74,14 +75,14 @@ class FirebaseListenerService extends GetxService {
           }).toList();
 
           teamTasks.value = tasks;
-          print(
+          debugPrint(
               'FirebaseListenerService: Updated ${tasks.length} tasks for team $teamId');
         } catch (e) {
-          print('FirebaseListenerService: Error processing tasks snapshot: $e');
+          debugPrint('FirebaseListenerService: Error processing tasks snapshot: $e');
         }
       },
       onError: (error) {
-        print('FirebaseListenerService: Tasks listener error: $error');
+        debugPrint('FirebaseListenerService: Tasks listener error: $error');
       },
     );
   }
@@ -114,18 +115,18 @@ class FirebaseListenerService extends GetxService {
           }
 
           teamMembers.value = members;
-          print(
+          debugPrint(
               'FirebaseListenerService: Updated ${members.length} team members');
 
           // Setup user status listeners for team members
           _setupUserStatusListeners(members);
         } catch (e) {
-          print(
+          debugPrint(
               'FirebaseListenerService: Error processing team members snapshot: $e');
         }
       },
       onError: (error) {
-        print('FirebaseListenerService: Team members listener error: $error');
+        debugPrint('FirebaseListenerService: Team members listener error: $error');
       },
     );
   }
@@ -161,7 +162,7 @@ class FirebaseListenerService extends GetxService {
           }
         },
         onError: (error) {
-          print(
+          debugPrint(
               'FirebaseListenerService: User status listener error for ${member.id}: $error');
         },
       );
@@ -199,7 +200,7 @@ class FirebaseListenerService extends GetxService {
         }
       },
       onError: (error) {
-        print(
+        debugPrint(
             'FirebaseListenerService: User status listener error for $userId: $error');
       },
     );
@@ -211,7 +212,7 @@ class FirebaseListenerService extends GetxService {
       subscription.cancel();
     }
     _activeSubscriptions.clear();
-    print('FirebaseListenerService: Cancelled all subscriptions');
+    debugPrint('FirebaseListenerService: Cancelled all subscriptions');
   }
 
   // Cancel user status listeners only
@@ -232,7 +233,7 @@ class FirebaseListenerService extends GetxService {
     if (subscription != null) {
       subscription.cancel();
       _activeSubscriptions.remove(subscriptionKey);
-      print(
+      debugPrint(
           'FirebaseListenerService: Cancelled subscription: $subscriptionKey');
     }
   }
@@ -294,10 +295,10 @@ class FirebaseListenerService extends GetxService {
 
   // Debug method
   void debugPrintActiveSubscriptions() {
-    print(
+    debugPrint(
         'FirebaseListenerService: Active subscriptions (${_activeSubscriptions.length}):');
     for (final key in _activeSubscriptions.keys) {
-      print('  - $key');
+      debugPrint('  - $key');
     }
   }
 }

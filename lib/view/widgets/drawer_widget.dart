@@ -231,7 +231,7 @@ class DrawerController extends GetxController {
               AppLocalizations.of(Get.context!)!.ok,
               style: TextStyle(
                 fontSize: 14.sp,
-                color: Colors.red,
+                color: AppTheme.errorColor,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -246,9 +246,9 @@ class DrawerWidget extends StatelessWidget {
   final bool isLargeTablet;
 
   const DrawerWidget({
-    Key? key,
+    super.key,
     this.isLargeTablet = false,
-  }) : super(key: key);
+  });
 
   Future<void> _handleSignOut(BuildContext context) async {
     try {
@@ -259,12 +259,13 @@ class DrawerWidget extends StatelessWidget {
         Get.offAll(() => Login());
       });
     } catch (e) {
-      print('Sign out error: $e');
+      debugPrint('Sign out error: $e');
+      if (!context.mounted) return;
       Get.snackbar(
         AppLocalizations.of(context)!.error,
         AppLocalizations.of(context)!.logoutError,
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
+        backgroundColor: AppTheme.errorColor,
         colorText: Colors.white,
       );
     }
@@ -348,7 +349,7 @@ class DrawerWidget extends StatelessWidget {
                         vertical: 2.h,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.red,
+                        color: AppTheme.errorColor,
                         borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: StreamBuilder<QuerySnapshot>(
@@ -454,7 +455,7 @@ class DrawerWidget extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: () => _handleSignOut(context),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
+                    backgroundColor: AppTheme.errorColor,
                     minimumSize: Size(double.infinity, 50.h),
                     padding: EdgeInsets.symmetric(
                       horizontal: 24.w,

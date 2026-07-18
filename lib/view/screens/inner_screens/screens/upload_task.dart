@@ -1,3 +1,4 @@
+import 'package:tuncbt/core/config/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -8,7 +9,7 @@ import 'package:tuncbt/core/services/push_notifications.dart';
 class UploadTaskScreen extends GetView<InnerScreenController> {
   static const routeName = '/upload-task';
 
-  UploadTaskScreen({Key? key}) : super(key: key);
+  UploadTaskScreen({super.key});
 
   final PushNotificationSystems _notificationSystems =
       Get.find<PushNotificationSystems>();
@@ -38,7 +39,7 @@ class UploadTaskScreen extends GetView<InnerScreenController> {
                 end: Alignment.bottomRight,
                 colors: [
                   colorScheme.surface,
-                  colorScheme.surfaceVariant,
+                  colorScheme.surfaceContainerHighest,
                 ],
               ),
             ),
@@ -143,7 +144,7 @@ class UploadTaskScreen extends GetView<InnerScreenController> {
             size: isLargeTablet ? 28.0 : 24.0,
           ),
           filled: true,
-          fillColor: colorScheme.surfaceVariant.withOpacity(0.5),
+          fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(isLargeTablet ? 16.0 : 12.r),
             borderSide: BorderSide.none,
@@ -201,7 +202,7 @@ class UploadTaskScreen extends GetView<InnerScreenController> {
               Icon(Icons.calendar_today_rounded, color: colorScheme.primary),
           suffixIcon: Icon(Icons.arrow_drop_down, color: colorScheme.primary),
           filled: true,
-          fillColor: colorScheme.surfaceVariant.withOpacity(0.5),
+          fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12.r),
             borderSide: BorderSide.none,
@@ -241,7 +242,7 @@ class UploadTaskScreen extends GetView<InnerScreenController> {
         labelStyle: TextStyle(color: colorScheme.primary),
         prefixIcon: Icon(Icons.title, color: colorScheme.primary),
         filled: true,
-        fillColor: colorScheme.surfaceVariant.withOpacity(0.5),
+        fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
           borderSide: BorderSide.none,
@@ -285,7 +286,7 @@ class UploadTaskScreen extends GetView<InnerScreenController> {
           size: isLargeTablet ? 28.0 : 24.0,
         ),
         filled: true,
-        fillColor: colorScheme.surfaceVariant.withOpacity(0.5),
+        fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(isLargeTablet ? 16.0 : 12.r),
           borderSide: BorderSide.none,
@@ -372,16 +373,16 @@ class UploadTaskScreen extends GetView<InnerScreenController> {
           AppLocalizations.of(Get.context!)!.ok,
           AppLocalizations.of(Get.context!)!.taskUploadSuccess,
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.green,
+          backgroundColor: AppTheme.successColor,
           colorText: Colors.white,
         );
       } catch (e) {
-        print('Error uploading task: $e');
+        debugPrint('Error uploading task: $e');
         Get.snackbar(
           AppLocalizations.of(Get.context!)!.error,
           AppLocalizations.of(Get.context!)!.taskUploadError,
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
+          backgroundColor: AppTheme.errorColor,
           colorText: Colors.white,
         );
       }
@@ -395,7 +396,7 @@ class UploadTaskScreen extends GetView<InnerScreenController> {
       await _notificationSystems.createTaskAddedNotification(
           taskID, uploadedBy);
     } else {
-      print('Failed to get the last uploaded task ID');
+      debugPrint('Failed to get the last uploaded task ID');
     }
   }
 }

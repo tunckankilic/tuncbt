@@ -118,11 +118,11 @@ class TeamService extends GetxService {
       // Önbelleğe ekle
       _cache.cacheTeam(teamId, team);
 
-      print('TeamService: Takım başarıyla oluşturuldu: ${team.toJson()}');
+      debugPrint('TeamService: Takım başarıyla oluşturuldu: ${team.toJson()}');
       return TeamOperationResult.success(data: team);
     } on FirebaseException catch (e, stackTrace) {
-      print('TeamService: Firebase hatası: ${e.code} - ${e.message}');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamService: Firebase hatası: ${e.code} - ${e.message}');
+      debugPrint('Stack trace: $stackTrace');
       return TeamOperationResult.failure(
         error: TeamException(
           FirebaseErrorCodes.getErrorMessage(e.code),
@@ -130,8 +130,8 @@ class TeamService extends GetxService {
         ),
       );
     } catch (e, stackTrace) {
-      print('TeamService: Beklenmeyen hata: $e');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamService: Beklenmeyen hata: $e');
+      debugPrint('Stack trace: $stackTrace');
       return TeamOperationResult.failure(
         error: TeamException(
           'Beklenmeyen bir hata oluştu: $e',
@@ -238,18 +238,18 @@ class TeamService extends GetxService {
   /// Takım bilgilerini getirir
   Future<TeamOperationResult<Team>> getTeamInfo(String teamId) async {
     try {
-      print('TeamService: Takım bilgileri alınıyor... Team ID: $teamId');
+      debugPrint('TeamService: Takım bilgileri alınıyor... Team ID: $teamId');
 
       final doc = await _firestore
           .collection(FirebaseCollections.teams)
           .doc(teamId)
           .get();
 
-      print(
+      debugPrint(
           'TeamService: Firestore dokümanı alındı. Exists: ${doc.exists}, Data: ${doc.data()}');
 
       if (!doc.exists) {
-        print('TeamService: Takım dokümanı bulunamadı');
+        debugPrint('TeamService: Takım dokümanı bulunamadı');
         return TeamOperationResult.failure(
           error: TeamException(
             AppLocalizations.of(Get.context!)!.teamNotFound,
@@ -260,7 +260,7 @@ class TeamService extends GetxService {
 
       try {
         final data = doc.data();
-        print('TeamService: Ham veri: $data');
+        debugPrint('TeamService: Ham veri: $data');
 
         if (data == null) {
           throw TeamException(
@@ -282,11 +282,11 @@ class TeamService extends GetxService {
           memberCount: data['memberCount'] ?? 1,
           isActive: data['isActive'] ?? true,
         );
-        print('TeamService: Takım nesnesi oluşturuldu: $team');
+        debugPrint('TeamService: Takım nesnesi oluşturuldu: $team');
         return TeamOperationResult.success(data: team);
       } catch (e, stackTrace) {
-        print('TeamService: Takım nesnesi oluşturulurken hata: $e');
-        print('Stack trace: $stackTrace');
+        debugPrint('TeamService: Takım nesnesi oluşturulurken hata: $e');
+        debugPrint('Stack trace: $stackTrace');
         return TeamOperationResult.failure(
           error: TeamException(
             'Takım verisi geçersiz: $e',
@@ -295,8 +295,8 @@ class TeamService extends GetxService {
         );
       }
     } on FirebaseException catch (e, stackTrace) {
-      print('TeamService: Firebase hatası: ${e.code} - ${e.message}');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamService: Firebase hatası: ${e.code} - ${e.message}');
+      debugPrint('Stack trace: $stackTrace');
       return TeamOperationResult.failure(
         error: TeamException(
           FirebaseErrorCodes.getErrorMessage(e.code),
@@ -304,8 +304,8 @@ class TeamService extends GetxService {
         ),
       );
     } catch (e, stackTrace) {
-      print('TeamService: Beklenmeyen hata: $e');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamService: Beklenmeyen hata: $e');
+      debugPrint('Stack trace: $stackTrace');
       return TeamOperationResult.failure(
         error: TeamException(
           'Beklenmeyen bir hata oluştu: $e',
@@ -319,7 +319,7 @@ class TeamService extends GetxService {
   Future<TeamOperationResult<List<TeamMember>>> getTeamMembers(
       String teamId) async {
     try {
-      print('TeamService: Takım üyeleri alınıyor... TeamID: $teamId');
+      debugPrint('TeamService: Takım üyeleri alınıyor... TeamID: $teamId');
 
       // Önce kullanıcının takıma ait olup olmadığını kontrol et
       final user = _auth.currentUser;
@@ -344,7 +344,7 @@ class TeamService extends GetxService {
       }
 
       final userData = userDoc.data();
-      print('TeamService: Kullanıcı verisi: $userData');
+      debugPrint('TeamService: Kullanıcı verisi: $userData');
 
       if (userData == null) {
         return TeamOperationResult.failure(
@@ -393,7 +393,7 @@ class TeamService extends GetxService {
       final members = await Future.wait(
         membersSnapshot.docs.map((doc) async {
           final data = doc.data();
-          print('TeamService: Üye verisi: $data');
+          debugPrint('TeamService: Üye verisi: $data');
 
           if (!data.containsKey('role') || !data.containsKey('joinedAt')) {
             throw TeamException(
@@ -424,7 +424,7 @@ class TeamService extends GetxService {
             orElse: () => TeamRole.member,
           );
 
-          print(
+          debugPrint(
               'TeamService: Üye rolü dönüştürülüyor - RoleStr: $roleStr, Role: $role');
 
           if (data['joinedAt'] is! Timestamp) {
@@ -443,17 +443,17 @@ class TeamService extends GetxService {
           );
         }),
       ).then((members) =>
-          members.where((member) => member != TeamMember.empty).toList());
+          members.where((member) => member.userId.isNotEmpty).toList());
 
       // Önbelleğe ekle
       _cache.cacheTeamMembers(teamId, members);
 
-      print(
+      debugPrint(
           'TeamService: Takım üyeleri başarıyla yüklendi. Üye sayısı: ${members.length}');
       return TeamOperationResult.success(data: members);
     } on FirebaseException catch (e, stackTrace) {
-      print('TeamService: Firebase hatası: ${e.code} - ${e.message}');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamService: Firebase hatası: ${e.code} - ${e.message}');
+      debugPrint('Stack trace: $stackTrace');
       return TeamOperationResult.failure(
         error: TeamException(
           FirebaseErrorCodes.getErrorMessage(e.code),
@@ -461,8 +461,8 @@ class TeamService extends GetxService {
         ),
       );
     } catch (e, stackTrace) {
-      print('TeamService: Beklenmeyen hata: $e');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamService: Beklenmeyen hata: $e');
+      debugPrint('Stack trace: $stackTrace');
       return TeamOperationResult.failure(
         error: TeamException(
           'Beklenmeyen bir hata oluştu: $e',
@@ -538,7 +538,7 @@ class TeamService extends GetxService {
   /// Kullanıcının takım verilerini temizler
   Future<TeamOperationResult<void>> cleanUserTeamData(String userId) async {
     try {
-      print(
+      debugPrint(
           'TeamService: Kullanıcı takım verilerini temizleme başlatıldı. UserID: $userId');
 
       // Kullanıcının mevcut takım bilgilerini al
@@ -581,11 +581,11 @@ class TeamService extends GetxService {
       // Batch işlemini uygula
       await batch.commit();
 
-      print('TeamService: Kullanıcı takım verileri başarıyla temizlendi');
+      debugPrint('TeamService: Kullanıcı takım verileri başarıyla temizlendi');
       return TeamOperationResult.success(data: null);
     } on FirebaseException catch (e, stackTrace) {
-      print('TeamService: Firebase hatası: ${e.code} - ${e.message}');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamService: Firebase hatası: ${e.code} - ${e.message}');
+      debugPrint('Stack trace: $stackTrace');
       return TeamOperationResult.failure(
         error: TeamException(
           FirebaseErrorCodes.getErrorMessage(e.code),
@@ -593,8 +593,8 @@ class TeamService extends GetxService {
         ),
       );
     } catch (e, stackTrace) {
-      print('TeamService: Beklenmeyen hata: $e');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamService: Beklenmeyen hata: $e');
+      debugPrint('Stack trace: $stackTrace');
       return TeamOperationResult.failure(
         error: TeamException(
           'Beklenmeyen bir hata oluştu: $e',
@@ -611,7 +611,7 @@ class TeamService extends GetxService {
     required TeamRole role,
   }) async {
     try {
-      print(
+      debugPrint(
           'TeamService: Takım üyeliği kontrol ediliyor... TeamID: $teamId, UserID: $userId');
 
       final memberDocId = '${teamId}_$userId';
@@ -649,15 +649,15 @@ class TeamService extends GetxService {
       // Batch işlemini uygula
       await batch.commit();
 
-      print('TeamService: Takım üyeliği başarıyla güncellendi');
+      debugPrint('TeamService: Takım üyeliği başarıyla güncellendi');
 
       // Önbelleği temizle
       _cache.invalidateCache(teamId);
 
       return TeamOperationResult.success(data: null);
     } on FirebaseException catch (e, stackTrace) {
-      print('TeamService: Firebase hatası: ${e.code} - ${e.message}');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamService: Firebase hatası: ${e.code} - ${e.message}');
+      debugPrint('Stack trace: $stackTrace');
       return TeamOperationResult.failure(
         error: TeamException(
           FirebaseErrorCodes.getErrorMessage(e.code),
@@ -665,8 +665,8 @@ class TeamService extends GetxService {
         ),
       );
     } catch (e, stackTrace) {
-      print('TeamService: Beklenmeyen hata: $e');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamService: Beklenmeyen hata: $e');
+      debugPrint('Stack trace: $stackTrace');
       return TeamOperationResult.failure(
         error: TeamException(
           'Beklenmeyen bir hata oluştu: $e',
@@ -679,7 +679,7 @@ class TeamService extends GetxService {
   /// Takım üyeliğini kontrol eder ve gerekirse oluşturur
   Future<TeamOperationResult<void>> checkAndCreateTeamMembership() async {
     try {
-      print('TeamService: Takım üyeliği kontrol ediliyor...');
+      debugPrint('TeamService: Takım üyeliği kontrol ediliyor...');
 
       // Kullanıcı kontrolü
       final user = _auth.currentUser;
@@ -697,7 +697,7 @@ class TeamService extends GetxService {
       }
 
       final userData = UserModel.fromFirestore(userDoc);
-      print(
+      debugPrint(
           'TeamService: Kullanıcı verileri alındı: ${userData.toFirestore()}');
 
       // Takım ID'si kontrolü
@@ -715,7 +715,7 @@ class TeamService extends GetxService {
 
       // Üyelik yoksa veya aktif değilse oluştur
       if (!memberDoc.exists || !(memberDoc.data()?['isActive'] ?? false)) {
-        print(
+        debugPrint(
             'TeamService: Takım üyeliği bulunamadı veya aktif değil. Oluşturuluyor...');
 
         await ensureTeamMembership(
@@ -724,15 +724,15 @@ class TeamService extends GetxService {
           role: userData.teamRole ?? TeamRole.member,
         );
 
-        print('TeamService: Takım üyeliği oluşturuldu');
+        debugPrint('TeamService: Takım üyeliği oluşturuldu');
       } else {
-        print('TeamService: Takım üyeliği mevcut ve aktif');
+        debugPrint('TeamService: Takım üyeliği mevcut ve aktif');
       }
 
       return TeamOperationResult.success(data: null);
     } on FirebaseException catch (e, stackTrace) {
-      print('TeamService: Firebase hatası: ${e.code} - ${e.message}');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamService: Firebase hatası: ${e.code} - ${e.message}');
+      debugPrint('Stack trace: $stackTrace');
       return TeamOperationResult.failure(
         error: TeamException(
           FirebaseErrorCodes.getErrorMessage(e.code),
@@ -740,8 +740,8 @@ class TeamService extends GetxService {
         ),
       );
     } catch (e, stackTrace) {
-      print('TeamService: Beklenmeyen hata: $e');
-      print('Stack trace: $stackTrace');
+      debugPrint('TeamService: Beklenmeyen hata: $e');
+      debugPrint('Stack trace: $stackTrace');
       return TeamOperationResult.failure(
         error: TeamException(
           'Beklenmeyen bir hata oluştu: $e',
@@ -754,7 +754,7 @@ class TeamService extends GetxService {
   void _setupConnectivityListener() {
     _connectivitySubscription =
         _connectivity.onConnectivityChanged.listen((result) {
-      _hasNetworkConnection = result != ConnectivityResult.none;
+      _hasNetworkConnection = !result.contains(ConnectivityResult.none);
     });
   }
 
@@ -784,7 +784,7 @@ class TeamService extends GetxService {
     } catch (e) {
       hasError.value = true;
       errorMessage.value = e.toString();
-      TeamErrorHandler.handleError(context, e);
+      if (context.mounted) TeamErrorHandler.handleError(context, e);
     } finally {
       isLoading.value = false;
     }

@@ -13,11 +13,11 @@ class ChatList extends GetView<ChatController> {
   final Stream<List<Message>>? messages;
 
   const ChatList({
-    Key? key,
+    super.key,
     required this.receiverUserId,
     required this.isGroupChat,
     this.messages,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

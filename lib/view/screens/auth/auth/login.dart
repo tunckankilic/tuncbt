@@ -1,3 +1,4 @@
+import 'package:tuncbt/core/config/constants.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -10,7 +11,7 @@ import 'package:tuncbt/view/screens/auth/auth/register.dart';
 
 class Login extends GetView<AuthController> {
   static const routeName = "/login";
-  Login({Key? key}) : super(key: key);
+  const Login({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +19,7 @@ class Login extends GetView<AuthController> {
     return Scaffold(
       body: Stack(
         children: [
-          Container(
+          SizedBox(
             width: double.infinity,
             height: double.infinity,
             child: Obx(() => CachedNetworkImage(
@@ -75,7 +76,7 @@ class Login extends GetView<AuthController> {
                           AppLocalizations.of(context)!.register,
                           style: TextStyle(
                             decoration: TextDecoration.underline,
-                            color: Colors.red[900],
+                            color: AppTheme.errorColor,
                             fontWeight: FontWeight.bold,
                             fontSize: size.width >= 1200 ? 22.0 : 18.sp,
                           ),
@@ -124,7 +125,7 @@ class Login extends GetView<AuthController> {
                             EdgeInsets.all(size.width >= 1200 ? 8.0 : 5.sp),
                         decoration: BoxDecoration(
                           color: controller.isLoading.value
-                              ? Colors.grey
+                              ? AppTheme.lightTextColor
                               : Colors.black,
                           borderRadius: BorderRadius.circular(
                               size.width >= 1200 ? 20.0 : 15.sp),
@@ -213,7 +214,7 @@ class Login extends GetView<AuthController> {
             ),
             prefixIcon: Icon(
               Icons.email,
-              color: Colors.grey,
+              color: AppTheme.lightTextColor,
               size: isLargeTablet ? 28.0 : 24.sp,
             ),
             errorStyle: TextStyle(
@@ -273,7 +274,7 @@ class Login extends GetView<AuthController> {
             ),
             prefixIcon: Icon(
               Icons.password,
-              color: Colors.grey,
+              color: AppTheme.lightTextColor,
               size: isLargeTablet ? 28.0 : 24.sp,
             ),
             errorStyle: TextStyle(
@@ -307,14 +308,14 @@ class GoogleSignInButton extends StatelessWidget {
     return ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-        foregroundColor: Colors.black87,
+        foregroundColor: AppTheme.textColor,
         backgroundColor: Colors.white,
         minimumSize: Size(double.infinity, isLargeTablet ? 64.0 : 50.0),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(isLargeTablet ? 48.0 : 40.0),
         ),
         elevation: 0,
-        side: const BorderSide(color: Colors.grey),
+        side: const BorderSide(color: AppTheme.lightTextColor),
         padding: EdgeInsets.symmetric(
           vertical: isLargeTablet ? 16.0 : 10.0,
           horizontal: isLargeTablet ? 32.0 : 24.0,

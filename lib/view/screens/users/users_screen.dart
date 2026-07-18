@@ -1,3 +1,4 @@
+import 'package:tuncbt/core/config/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:jiffy/jiffy.dart';
@@ -5,7 +6,7 @@ import 'package:tuncbt/view/screens/screens.dart';
 import 'package:tuncbt/view/screens/users/users_controller.dart';
 
 class UsersListView extends GetView<UserController> {
-  const UsersListView({Key? key}) : super(key: key);
+  const UsersListView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +73,7 @@ class UsersListView extends GetView<UserController> {
                               'Katılma: ${Jiffy.parse(user.createdAt.toString()).fromNow()}',
                               style: TextStyle(
                                 fontSize: isLargeTablet ? 14.0 : 12.0,
-                                color: Colors.grey[600],
+                                color: AppTheme.lightTextColor,
                               ),
                             ),
                           ],

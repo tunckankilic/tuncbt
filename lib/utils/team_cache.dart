@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -90,7 +91,7 @@ class TeamCache extends GetxService {
           ),
         );
       } catch (e) {
-        print('Takım verilerini yüklerken hata: $e');
+        debugPrint('Takım verilerini yüklerken hata: $e');
         _teamCache.value = {};
       }
     }
@@ -111,7 +112,7 @@ class TeamCache extends GetxService {
           ),
         );
       } catch (e) {
-        print('Takım üyesi verilerini yüklerken hata: $e');
+        debugPrint('Takım üyesi verilerini yüklerken hata: $e');
         _membersCache.value = {};
       }
     }

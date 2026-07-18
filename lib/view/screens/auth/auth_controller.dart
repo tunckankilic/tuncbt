@@ -86,9 +86,9 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
     ever(_authService.authStatus, (status) {
       if (status == AuthStatus.authenticated) {
         UserModel.migrateExistingUsers().then((_) {
-          print('Kullanıcı migrasyonu tamamlandı');
+          debugPrint('Kullanıcı migrasyonu tamamlandı');
         }).catchError((error) {
-          print('Kullanıcı migrasyonu sırasında hata: $error');
+          debugPrint('Kullanıcı migrasyonu sırasında hata: $error');
         });
       }
     });
@@ -238,17 +238,17 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
           Get.snackbar(
             'Hata',
             validationResult.error!.message,
-            backgroundColor: Colors.red,
+            backgroundColor: AppTheme.errorColor,
             colorText: Colors.white,
           );
         }
       }
     } catch (e) {
-      print('Error validating referral code: $e');
+      debugPrint('Error validating referral code: $e');
       Get.snackbar(
         'Hata',
         'Referans kodu doğrulanırken bir hata oluştu.',
-        backgroundColor: Colors.red,
+        backgroundColor: AppTheme.errorColor,
         colorText: Colors.white,
       );
     } finally {
@@ -258,7 +258,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
 
   Future<String?> _uploadProfileImage(String uid, File imageFile) async {
     try {
-      print('Profil resmi yükleme işlemi başlatılıyor...');
+      debugPrint('Profil resmi yükleme işlemi başlatılıyor...');
 
       // Resim formatını kontrol et
       final fileType = lookupMimeType(imageFile.path);
@@ -277,8 +277,10 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
       final fileSize = await compressedImage.length();
       final maxSize = 5 * 1024 * 1024; // 5MB
       if (fileSize > maxSize) {
-        final context = Get.context!;
-        throw Exception(AppLocalizations.of(context)!.profile_image_size_error);
+        final context = Get.context;
+        throw Exception(context != null && context.mounted
+            ? AppLocalizations.of(context)!.profile_image_size_error
+            : 'Profile image exceeds the 5MB size limit');
       }
 
       // Storage referansını oluştur
@@ -290,7 +292,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
       final downloadUrl = await _retryOperation<String>(
         operationName: 'Profil resmi yükleme',
         operation: () async {
-          print('Resim yükleniyor...');
+          debugPrint('Resim yükleniyor...');
           final uploadTask = await storageRef.putFile(
             compressedImage,
             SettableMetadata(
@@ -306,17 +308,18 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
             // Download URL'yi al
             return await storageRef.getDownloadURL();
           } else {
-            final context = Get.context!;
-            throw Exception(
-                AppLocalizations.of(context)!.profile_image_upload_failed);
+            final context = Get.context;
+            throw Exception(context != null && context.mounted
+                ? AppLocalizations.of(context)!.profile_image_upload_failed
+                : 'Profile image upload failed');
           }
         },
       );
 
-      print('✓ Profil resmi başarıyla yüklendi: $downloadUrl');
+      debugPrint('✓ Profil resmi başarıyla yüklendi: $downloadUrl');
       return downloadUrl;
     } catch (e) {
-      print('❌ Profil resmi yükleme hatası: $e');
+      debugPrint('❌ Profil resmi yükleme hatası: $e');
       rethrow;
     }
   }
@@ -328,16 +331,16 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
     String? teamId,
     String? referralCode,
   }) async {
-    print(' Rollback başlatılıyor...');
+    debugPrint(' Rollback başlatılıyor...');
 
     try {
       // 1. Firebase Auth kullanıcısını sil
       if (authUser != null) {
         try {
           await authUser.delete();
-          print('✓ Firebase Auth kullanıcısı silindi');
+          debugPrint('✓ Firebase Auth kullanıcısı silindi');
         } catch (e) {
-          print('✗ Firebase Auth silme hatası: $e');
+          debugPrint('✗ Firebase Auth silme hatası: $e');
         }
       }
 
@@ -346,10 +349,10 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
         final userDoc = await _firestore.collection('users').doc(uid).get();
         if (userDoc.exists) {
           await _firestore.collection('users').doc(uid).delete();
-          print('✓ Kullanıcı dokümanı silindi');
+          debugPrint('✓ Kullanıcı dokümanı silindi');
         }
       } catch (e) {
-        print('✗ Kullanıcı dokümanı silme hatası: $e');
+        debugPrint('✗ Kullanıcı dokümanı silme hatası: $e');
       }
 
       // 3. Team members dokümanını sil
@@ -364,10 +367,10 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
                 .collection('team_members')
                 .doc('${teamId}_$uid')
                 .delete();
-            print('✓ Takım üyeliği silindi');
+            debugPrint('✓ Takım üyeliği silindi');
           }
         } catch (e) {
-          print('✗ Takım üyeliği silme hatası: $e');
+          debugPrint('✗ Takım üyeliği silme hatası: $e');
         }
       }
 
@@ -378,7 +381,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
               await _firestore.collection('teams').doc(teamId).get();
           if (teamDoc.exists && teamDoc.data()?['createdBy'] == uid) {
             await _firestore.collection('teams').doc(teamId).delete();
-            print('✓ Takım silindi');
+            debugPrint('✓ Takım silindi');
 
             // Referral kodu da varsa onu sil
             final referralCodeValue = teamDoc.data()?['referralCode'];
@@ -388,14 +391,14 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
                     .collection('referral_codes')
                     .doc(referralCodeValue)
                     .delete();
-                print('✓ Referral kodu silindi');
+                debugPrint('✓ Referral kodu silindi');
               } catch (e) {
-                print('✗ Referral kodu silme hatası: $e');
+                debugPrint('✗ Referral kodu silme hatası: $e');
               }
             }
           }
         } catch (e) {
-          print('✗ Takım silme hatası: $e');
+          debugPrint('✗ Takım silme hatası: $e');
         }
       }
 
@@ -404,10 +407,10 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
         final profileRef =
             _storage.ref().child('profilePics').child(uid).child('$uid.jpg');
         await profileRef.delete();
-        print('✓ Profil resmi silindi');
+        debugPrint('✓ Profil resmi silindi');
       } catch (e) {
         // Profil resmi yoksa hata vermez
-        print('✓ Profil resmi yok veya zaten silinmiş');
+        debugPrint('✓ Profil resmi yok veya zaten silinmiş');
       }
 
       // 6. Referral kodu kullanıldıysa geri al
@@ -426,33 +429,33 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
               'usedAt': FieldValue.delete(),
               'isActive': true,
             });
-            print('✓ Referral kodu aktif hale getirildi');
+            debugPrint('✓ Referral kodu aktif hale getirildi');
 
             // Team memberCount'u azalt
             if (teamId != null) {
               await _firestore.collection('teams').doc(teamId).update({
                 'memberCount': FieldValue.increment(-1),
               });
-              print('✓ Takım üye sayısı azaltıldı');
+              debugPrint('✓ Takım üye sayısı azaltıldı');
             }
           }
         } catch (e) {
-          print('✗ Referral kodu geri alma hatası: $e');
+          debugPrint('✗ Referral kodu geri alma hatası: $e');
         }
       }
 
-      print('✓ Rollback tamamlandı');
+      debugPrint('✓ Rollback tamamlandı');
     } catch (e) {
-      print('✗ Rollback genel hatası: $e');
+      debugPrint('✗ Rollback genel hatası: $e');
     }
   }
 
   /// Resmi sıkıştırır ve optimize eder (%70 boyut azaltma)
   Future<File?> _compressImage(File imageFile) async {
     try {
-      print('🗜️ Resim sıkıştırma başlatılıyor...');
+      debugPrint('🗜️ Resim sıkıştırma başlatılıyor...');
       final originalSize = await imageFile.length();
-      print(
+      debugPrint(
           '  Orijinal boyut: ${(originalSize / 1024 / 1024).toStringAsFixed(2)} MB');
 
       // Geçici dizin al
@@ -471,20 +474,20 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
       );
 
       if (compressedFile == null) {
-        print('⚠️ Sıkıştırma başarısız, orijinal dosya kullanılacak');
+        debugPrint('⚠️ Sıkıştırma başarısız, orijinal dosya kullanılacak');
         return imageFile;
       }
 
       final compressedSize = await compressedFile.length();
       final reduction =
           ((1 - compressedSize / originalSize) * 100).toStringAsFixed(1);
-      print(
+      debugPrint(
           '✓ Sıkıştırıldı: ${(compressedSize / 1024 / 1024).toStringAsFixed(2)} MB');
-      print('✓ Boyut azalması: %$reduction');
+      debugPrint('✓ Boyut azalması: %$reduction');
 
       return File(compressedFile.path);
     } catch (e) {
-      print('⚠️ Sıkıştırma hatası, orijinal dosya kullanılacak: $e');
+      debugPrint('⚠️ Sıkıştırma hatası, orijinal dosya kullanılacak: $e');
       return imageFile;
     }
   }
@@ -505,7 +508,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
           Get.snackbar(
             '⏱Çok Hızlı',
             'Lütfen $remainingSeconds saniye bekleyin.',
-            backgroundColor: Colors.orange,
+            backgroundColor: AppTheme.warningColor,
             colorText: Colors.white,
             duration: const Duration(seconds: 3),
           );
@@ -517,7 +520,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
       await prefs.setInt('last_register_attempt', now);
       return true;
     } catch (e) {
-      print(' Rate limit kontrolü başarısız: $e');
+      debugPrint(' Rate limit kontrolü başarısız: $e');
       return true; // Hata durumunda devam et
     }
   }
@@ -533,14 +536,14 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
     while (attempt < maxRetries) {
       try {
         attempt++;
-        print('🔄 $operationName: Deneme $attempt/$maxRetries');
+        debugPrint('🔄 $operationName: Deneme $attempt/$maxRetries');
         return await operation();
       } catch (e) {
         if (attempt >= maxRetries) {
-          print(' $operationName başarısız (tüm denemeler tükendi): $e');
+          debugPrint(' $operationName başarısız (tüm denemeler tükendi): $e');
           rethrow;
         }
-        print(
+        debugPrint(
             ' $operationName başarısız, $retryDelay sonra tekrar denenecek: $e');
         await Future.delayed(retryDelay);
       }
@@ -582,12 +585,12 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
       uid = userCredential.user!.uid;
 
       // Email doğrulama gönder
-      print(' Email doğrulama gönderiliyor...');
+      debugPrint(' Email doğrulama gönderiliyor...');
       await createdUser!.sendEmailVerification();
-      print('✓ Email doğrulama gönderildi: ${createdUser.email}');
+      debugPrint('✓ Email doğrulama gönderildi: ${createdUser.email}');
 
       if (_referralCode == null) {
-        print('Yeni takım oluşturuluyor...');
+        debugPrint('Yeni takım oluşturuluyor...');
         // Yeni takım oluştur
         DocumentReference teamRef = await _firestore.collection('teams').add({
           'name': '${fullNameController.text}\'s Team',
@@ -596,7 +599,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
           'memberCount': 1,
           'isActive': true,
         });
-        print('Takım oluşturuldu. Team ID: ${teamRef.id}');
+        debugPrint('Takım oluşturuldu. Team ID: ${teamRef.id}');
         createdTeamId = teamRef.id; // Rollback için sakla
 
         // Referans kodu oluştur
@@ -606,7 +609,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
           userId: uid,
           validity: const Duration(days: 365), // 1 yıl geçerli
         );
-        print('Referans kodu oluşturuldu: $referralCode');
+        debugPrint('Referans kodu oluşturuldu: $referralCode');
 
         // Takım bilgilerini güncelle
         await teamRef.update({
@@ -627,7 +630,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
           teamRole: TeamRole.admin,
         );
 
-        print('Kullanıcı ve takım üyeliği kaydediliyor (Batch Write)...');
+        debugPrint('Kullanıcı ve takım üyeliği kaydediliyor (Batch Write)...');
 
         // Batch write kullan - Atomik işlem (hepsi başarılı veya hepsi başarısız)
         final batch = _firestore.batch();
@@ -652,36 +655,36 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
 
         // Batch işlemini commit et
         await batch.commit();
-        print('✓ Kullanıcı ve takım üyeliği atomik olarak kaydedildi');
+        debugPrint('✓ Kullanıcı ve takım üyeliği atomik olarak kaydedildi');
 
         // SONRA profil resmini yükle ve güncelle
         if (imageFile.value != null) {
-          print('Profil resmi yükleniyor...');
+          debugPrint('Profil resmi yükleniyor...');
           try {
             final imageUrl = await _uploadProfileImage(uid, imageFile.value!);
             if (imageUrl != null && imageUrl.isNotEmpty) {
-              print('Profil resmi yüklendi: $imageUrl');
+              debugPrint('Profil resmi yüklendi: $imageUrl');
               // Kullanıcı dokümanını güncelle
               await _firestore.collection('users').doc(uid).update({
                 'imageUrl': imageUrl,
               });
-              print('Kullanıcı profil resmi güncellendi');
+              debugPrint('Kullanıcı profil resmi güncellendi');
 
               // Firebase Auth profilini güncelle
               await _auth.currentUser!
                   .updateDisplayName(fullNameController.text);
               await _auth.currentUser!.updatePhotoURL(imageUrl);
               await _auth.currentUser!.reload();
-              print('Firebase Auth profili güncellendi');
+              debugPrint('Firebase Auth profili güncellendi');
             }
           } catch (e) {
-            print('Profil resmi yükleme hatası (devam ediliyor): $e');
+            debugPrint('Profil resmi yükleme hatası (devam ediliyor): $e');
             // Resim yüklenemese de devam et
           }
         }
       } else {
-        print('Mevcut takıma katılma işlemi başlatılıyor...');
-        print('Referans kodu: $_referralCode, Team ID: $_teamId');
+        debugPrint('Mevcut takıma katılma işlemi başlatılıyor...');
+        debugPrint('Referans kodu: $_referralCode, Team ID: $_teamId');
 
         if (_teamId == null) {
           throw TeamValidationException('Team not found');
@@ -693,7 +696,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
           throw TeamValidationException('Team not found or inactive');
         }
 
-        print('Takım kontrolü başarılı. Takım aktif.');
+        debugPrint('Takım kontrolü başarılı. Takım aktif.');
 
         // Takım kapasitesini kontrol et
         final currentMemberCount = teamDoc.data()?['memberCount'] ?? 0;
@@ -717,7 +720,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
         );
 
         //  Tüm Firestore operasyonlarını atomik yap (Batch Write)
-        print(
+        debugPrint(
             'Kullanıcı, takım üyeliği ve güncellemeler yapılıyor (Batch Write)...');
 
         final batch = _firestore.batch();
@@ -761,36 +764,36 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
 
         // Batch işlemini commit et
         await batch.commit();
-        print('✓ Kullanıcı ve takım kayıtları atomik olarak tamamlandı');
+        debugPrint('✓ Kullanıcı ve takım kayıtları atomik olarak tamamlandı');
 
         // SONRA profil resmini yükle ve güncelle
         if (imageFile.value != null) {
-          print('Profil resmi yükleniyor...');
+          debugPrint('Profil resmi yükleniyor...');
           try {
             final imageUrl = await _uploadProfileImage(uid, imageFile.value!);
             if (imageUrl != null && imageUrl.isNotEmpty) {
-              print('Profil resmi yüklendi: $imageUrl');
+              debugPrint('Profil resmi yüklendi: $imageUrl');
               // Kullanıcı dokümanını güncelle
               await _firestore.collection('users').doc(uid).update({
                 'imageUrl': imageUrl,
               });
-              print('Kullanıcı profil resmi güncellendi');
+              debugPrint('Kullanıcı profil resmi güncellendi');
 
               // Firebase Auth profilini güncelle
               await _auth.currentUser!
                   .updateDisplayName(fullNameController.text);
               await _auth.currentUser!.updatePhotoURL(imageUrl);
               await _auth.currentUser!.reload();
-              print('Firebase Auth profili güncellendi');
+              debugPrint('Firebase Auth profili güncellendi');
             }
           } catch (e) {
-            print('Profil resmi yükleme hatası (devam ediliyor): $e');
+            debugPrint('Profil resmi yükleme hatası (devam ediliyor): $e');
             // Resim yüklenemese de devam et
           }
         }
       }
 
-      print(
+      debugPrint(
           'Kayıt işlemi başarılı, AuthService auth state\'i handle edecek...');
 
       // Kayıt işlemi tamamlandı, bayrağı temizle
@@ -806,7 +809,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
       Get.snackbar(
         '✓ Kayıt Başarılı',
         'Lütfen email adresinize gönderilen doğrulama linkine tıklayın.',
-        backgroundColor: Colors.green,
+        backgroundColor: AppTheme.successColor,
         colorText: Colors.white,
         duration: const Duration(seconds: 7),
         icon: const Icon(Icons.mail_outline, color: Colors.white),
@@ -815,7 +818,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
       // Ana sayfaya yönlendir ve önceki sayfaları temizle
       Get.offAllNamed('/tasks');
     } on FirebaseAuthException catch (e) {
-      print('FirebaseAuthException: ${e.code} - ${e.message}');
+      debugPrint('FirebaseAuthException: ${e.code} - ${e.message}');
 
       // Tam rollback yap (email-already-in-use hariç)
       if (createdUser != null &&
@@ -833,14 +836,14 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
       Get.snackbar(
         'Kayıt Başarısız',
         _getReadableAuthError(e),
-        backgroundColor: Colors.red,
+        backgroundColor: AppTheme.errorColor,
         colorText: Colors.white,
         duration: const Duration(seconds: 5),
       );
     } catch (error) {
-      print('Beklenmeyen hata: $error');
-      print('Hata detayı: ${error.toString()}');
-      print('Stack trace: ${StackTrace.current}');
+      debugPrint('Beklenmeyen hata: $error');
+      debugPrint('Hata detayı: ${error.toString()}');
+      debugPrint('Stack trace: ${StackTrace.current}');
 
       // Tam rollback yap
       if (createdUser != null && uid != null) {
@@ -856,7 +859,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
       Get.snackbar(
         'Hata',
         'Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.',
-        backgroundColor: Colors.red,
+        backgroundColor: AppTheme.errorColor,
         colorText: Colors.white,
         duration: const Duration(seconds: 5),
       );
@@ -880,9 +883,9 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
                 children: [
                   Padding(
                     padding: EdgeInsets.all(4.0),
-                    child: Icon(Icons.camera, color: Colors.purple),
+                    child: Icon(Icons.camera, color: AppTheme.primaryColor),
                   ),
-                  Text('Camera', style: TextStyle(color: Colors.purple)),
+                  Text('Camera', style: TextStyle(color: AppTheme.primaryColor)),
                 ],
               ),
             ),
@@ -892,9 +895,9 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
                 children: [
                   Padding(
                     padding: EdgeInsets.all(4.0),
-                    child: Icon(Icons.image, color: Colors.purple),
+                    child: Icon(Icons.image, color: AppTheme.primaryColor),
                   ),
-                  Text('Gallery', style: TextStyle(color: Colors.purple)),
+                  Text('Gallery', style: TextStyle(color: AppTheme.primaryColor)),
                 ],
               ),
             ),
@@ -923,7 +926,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
     Get.dialog(
       AlertDialog(
         title: Text(AppLocalizations.of(context)!.chooseYourJob,
-            style: TextStyle(fontSize: 20, color: Colors.pink.shade800)),
+            style: TextStyle(fontSize: 20, color: AppTheme.primaryColor)),
         content: SizedBox(
           width: Get.width * 0.9,
           child: ListView.builder(
@@ -943,7 +946,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
                       width: 30,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(30),
-                        color: Colors.red[900],
+                        color: AppTheme.errorColor,
                       ),
                       child: Text(
                         index.toString(),

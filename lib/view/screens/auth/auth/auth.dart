@@ -1,3 +1,4 @@
+import 'package:tuncbt/core/config/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -11,7 +12,7 @@ import 'package:tuncbt/view/widgets/glassmorphic_button.dart';
 class AuthScreen extends GetView<AuthController> {
   static const routeName = "/auth";
   final bool isLogin;
-  AuthScreen({Key? key, this.isLogin = true}) : super(key: key);
+  AuthScreen({super.key, this.isLogin = true});
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
@@ -51,8 +52,8 @@ class AuthScreen extends GetView<AuthController> {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Colors.black.withOpacity(0.7),
-            Colors.black.withOpacity(0.4),
+            Colors.black.withValues(alpha: 0.7),
+            Colors.black.withValues(alpha: 0.4),
             Colors.transparent,
           ],
         ),
@@ -130,7 +131,7 @@ class AuthScreen extends GetView<AuthController> {
             TextSpan(
               text: isLogin ? 'Sign Up' : 'Login',
               style: TextStyle(
-                color: Colors.blue.shade300,
+                color: AppTheme.inversePrimaryColor,
                 fontWeight: FontWeight.bold,
                 decoration: TextDecoration.underline,
               ),
@@ -292,12 +293,12 @@ class AuthScreen extends GetView<AuthController> {
       )),
       errorBorder: UnderlineInputBorder(
           borderSide: BorderSide(
-        color: Colors.red,
+        color: AppTheme.errorColor,
         width: isLargeTablet ? 2.0 : 1.0,
       )),
       focusedErrorBorder: UnderlineInputBorder(
           borderSide: BorderSide(
-        color: Colors.red,
+        color: AppTheme.errorColor,
         width: isLargeTablet ? 2.0 : 1.0,
       )),
       suffixIcon: suffixIcon,

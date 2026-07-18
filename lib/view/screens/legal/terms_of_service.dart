@@ -6,7 +6,7 @@ import 'package:tuncbt/l10n/app_localizations.dart';
 class TermsOfServiceScreen extends StatelessWidget {
   static const routeName = '/terms-of-service';
 
-  const TermsOfServiceScreen({Key? key}) : super(key: key);
+  const TermsOfServiceScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

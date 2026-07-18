@@ -1,10 +1,11 @@
+import 'package:tuncbt/core/config/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:tuncbt/view/screens/chat/chat_controller.dart';
 import 'package:tuncbt/view/screens/chat/widgets/display_text_image_gif.dart';
 import 'package:get/get.dart';
 
 class MessageReplyPreview extends GetView<ChatController> {
-  const MessageReplyPreview({Key? key}) : super(key: key);
+  const MessageReplyPreview({super.key});
 
   void cancelReply() {
     controller.messageReply.value = null;
@@ -20,7 +21,7 @@ class MessageReplyPreview extends GetView<ChatController> {
         width: 350,
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.grey[200],
+          color: AppTheme.surfaceVariantColor,
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(12),
             topRight: Radius.circular(12),
@@ -39,11 +40,11 @@ class MessageReplyPreview extends GetView<ChatController> {
                   ),
                 ),
                 GestureDetector(
+                  onTap: cancelReply,
                   child: const Icon(
                     Icons.close,
                     size: 16,
                   ),
-                  onTap: cancelReply,
                 ),
               ],
             ),

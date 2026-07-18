@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 // user_repository.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -31,7 +32,7 @@ class UserRepository {
       }
       return null;
     } catch (e) {
-      print('Error getting user: $e');
+      debugPrint('Error getting user: $e');
       return null;
     }
   }
@@ -43,7 +44,7 @@ class UserRepository {
           .doc(user.id)
           .update(user.toFirestore());
     } catch (e) {
-      print('Error updating user: $e');
+      debugPrint('Error updating user: $e');
     }
   }
 }

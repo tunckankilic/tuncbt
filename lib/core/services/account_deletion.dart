@@ -43,7 +43,7 @@ class AccountDeletionService extends GetxController {
       Get.snackbar('Success', 'Your account has been successfully deleted.');
       Get.offAll(() => Login()); //To Login
     } catch (e) {
-      print('Error deleting account: $e');
+      debugPrint('Error deleting account: $e');
       Get.snackbar('Error', 'Failed to delete account. Please try again.');
     }
   }
@@ -86,7 +86,7 @@ class AccountDeletionService extends GetxController {
           break;
       }
     } catch (e) {
-      print('Error during reauthentication: $e');
+      debugPrint('Error during reauthentication: $e');
       throw Exception('Reauthentication failed. Please try again.');
     }
   }
@@ -158,7 +158,7 @@ class AccountDeletionService extends GetxController {
       // Batch işlemini uygula
       await batch.commit();
     } catch (e) {
-      print('Error deleting user data: $e');
+      debugPrint('Error deleting user data: $e');
       throw Exception('Failed to delete user data. Please try again.');
     }
   }
@@ -166,16 +166,16 @@ class AccountDeletionService extends GetxController {
   Future<void> _deleteAppleAccount(User user) async {
     // Apple hesabı için Firebase'de özel bir işlem gerekmez
     // Kullanıcı zaten Firebase Authentication'dan silinecek
-    print('Deleting Apple account for user: ${user.uid}');
+    debugPrint('Deleting Apple account for user: ${user.uid}');
   }
 
   Future<void> _deleteGoogleAccount(User user) async {
     try {
       // Google hesabını Firebase'den ayır
       // await _googleSignIn.disconnect();
-      print('Deleting Google account for user: ${user.uid}');
+      debugPrint('Deleting Google account for user: ${user.uid}');
     } catch (e) {
-      print('Error disconnecting Google account: $e');
+      debugPrint('Error disconnecting Google account: $e');
       // Hata olsa bile ana silme işlemine devam et
     }
   }
@@ -183,7 +183,7 @@ class AccountDeletionService extends GetxController {
   Future<void> _deleteEmailAccount(User user) async {
     // Email hesabı için Firebase'de özel bir işlem gerekmez
     // Kullanıcı zaten Firebase Authentication'dan silinecek
-    print('Deleting Email account for user: ${user.uid}');
+    debugPrint('Deleting Email account for user: ${user.uid}');
   }
 
   Future<String> _getPasswordFromUser() async {

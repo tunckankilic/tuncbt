@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:swipe_to/swipe_to.dart';
+import 'package:tuncbt/core/config/constants.dart';
 import 'package:tuncbt/core/enums/message_enum.dart';
 import 'package:tuncbt/view/screens/chat/widgets/display_text_image_gif.dart';
 
@@ -15,7 +16,7 @@ class MyMessageCard extends StatelessWidget {
   final bool isSeen;
 
   const MyMessageCard({
-    Key? key,
+    super.key,
     required this.message,
     required this.date,
     required this.type,
@@ -25,10 +26,12 @@ class MyMessageCard extends StatelessWidget {
     this.repliedTo,
     this.repliedMessageType,
     required this.isSeen,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
+    final tunc = TuncColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
     final isReplying = replyTo != null && replyTo!.isNotEmpty;
 
     return SwipeTo(
@@ -37,99 +40,134 @@ class MyMessageCard extends StatelessWidget {
         alignment: Alignment.centerRight,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width - 45,
+            maxWidth: MediaQuery.of(context).size.width * 0.78,
           ),
-          child: Card(
-            elevation: 1,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            color: const Color(0xFF128C7E),
-            margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-            child: Stack(
-              children: [
-                Padding(
-                  padding: type == MessageType.text
-                      ? const EdgeInsets.only(
-                          left: 10,
-                          right: 30,
-                          top: 5,
-                          bottom: 20,
-                        )
-                      : const EdgeInsets.only(
-                          left: 5,
-                          top: 5,
-                          right: 5,
-                          bottom: 25,
-                        ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Flexible(
+                child: Container(
+                  margin: const EdgeInsets.only(left: 15, top: 5, bottom: 5),
+                  decoration: BoxDecoration(
+                    color: tunc.sentBubble,
+                    // Anchored corner: bottom-right 6.
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(20),
+                      topRight: Radius.circular(20),
+                      bottomRight: Radius.circular(6),
+                      bottomLeft: Radius.circular(20),
+                    ),
+                  ),
+                  child: Stack(
                     children: [
-                      if (isReplying) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.blue.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                repliedTo ?? 'Reply',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                  color: Colors.white70,
+                      Padding(
+                        padding: type == MessageType.text
+                            ? const EdgeInsets.only(
+                                left: 14, right: 14, top: 10, bottom: 26)
+                            : const EdgeInsets.only(
+                                left: 6, right: 6, top: 6, bottom: 28),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (isReplying) ...[
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color:
+                                      tunc.onSentBubble.withValues(alpha: .08),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      repliedTo ?? 'Reply',
+                                      style: textTheme.labelMedium
+                                          ?.copyWith(color: tunc.onSentBubble),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    DisplayTextImageGIF(
+                                      message: replyTo!,
+                                      type: repliedMessageType ??
+                                          MessageType.text,
+                                      mediaUrl: mediaUrl,
+                                      textColor: tunc.onSentBubble,
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: 2),
-                              DisplayTextImageGIF(
-                                message: replyTo!,
-                                type: repliedMessageType ?? MessageType.text,
-                                mediaUrl: mediaUrl,
-                              ),
+                              const SizedBox(height: 8),
                             ],
-                          ),
+                            DisplayTextImageGIF(
+                              message: message,
+                              type: type,
+                              mediaUrl: mediaUrl,
+                              textColor: tunc.onSentBubble,
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 8),
-                      ],
-                      DisplayTextImageGIF(
-                        message: message,
-                        type: type,
-                        mediaUrl: mediaUrl,
+                      ),
+                      Positioned(
+                        bottom: 6,
+                        right: 12,
+                        child: Row(
+                          children: [
+                            Text(
+                              date,
+                              style: textTheme.bodySmall
+                                  ?.copyWith(color: tunc.sentBubbleTime),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              isSeen ? Icons.done_all : Icons.done,
+                              size: 16,
+                              color: isSeen
+                                  ? tunc.bubbleTail
+                                  : tunc.sentBubbleTime,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-                Positioned(
-                  bottom: 4,
-                  right: 10,
-                  child: Row(
-                    children: [
-                      Text(
-                        date,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: Colors.white60,
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                      Icon(
-                        isSeen ? Icons.done_all : Icons.done,
-                        size: 20,
-                        color: isSeen ? Colors.blue : Colors.white60,
-                      ),
-                    ],
-                  ),
+              ),
+              // Bronze tail wedge anchored at the bottom-right corner.
+              Padding(
+                padding: const EdgeInsets.only(bottom: 5, right: 3),
+                child: CustomPaint(
+                  size: const Size(12, 12),
+                  painter: _BubbleTailPainter(color: tunc.bubbleTail),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+class _BubbleTailPainter extends CustomPainter {
+  final Color color;
+
+  const _BubbleTailPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_BubbleTailPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

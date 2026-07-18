@@ -19,7 +19,7 @@ class TaskWidget extends StatelessWidget {
   final bool isLargeTablet;
 
   const TaskWidget({
-    Key? key,
+    super.key,
     required this.taskTitle,
     required this.taskDescription,
     required this.taskId,
@@ -27,7 +27,7 @@ class TaskWidget extends StatelessWidget {
     required this.isDone,
     required this.teamId,
     this.isLargeTablet = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +53,7 @@ class TaskWidget extends StatelessWidget {
               borderRadius: BorderRadius.circular(15.r),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withOpacity(0.2),
+                  color: AppTheme.lightTextColor.withValues(alpha: 0.2),
                   spreadRadius: 2,
                   blurRadius: 5,
                   offset: const Offset(0, 3),
@@ -94,7 +94,7 @@ class TaskWidget extends StatelessWidget {
     return Container(
       alignment: Alignment.centerRight,
       padding: EdgeInsets.only(right: 20.w),
-      color: Colors.red,
+      color: AppTheme.errorColor,
       child: Icon(Icons.delete, color: Colors.white, size: 30.sp),
     );
   }
@@ -141,7 +141,7 @@ class TaskWidget extends StatelessWidget {
   }
 
   void _navigateToTaskDetails(BuildContext context) {
-    print(
+    debugPrint(
         'TaskWidget: Görev detayına yönlendiriliyor - TaskID: $taskId, TeamID: $teamId');
     Navigator.push(
       context,
@@ -204,14 +204,14 @@ class TaskWidget extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.delete,
-                      color: Colors.red,
+                      color: AppTheme.errorColor,
                       size: isLargeTablet ? 24.0 : 20.0,
                     ),
                     SizedBox(width: isLargeTablet ? 12.0 : 8.w),
                     Text(
                       AppLocalizations.of(context)!.delete,
                       style: TextStyle(
-                        color: Colors.red,
+                        color: AppTheme.errorColor,
                         fontSize: isLargeTablet ? 16.0 : 14.0,
                         fontWeight: FontWeight.w500,
                       ),
@@ -241,6 +241,8 @@ class TaskWidget extends StatelessWidget {
           .collection('users')
           .doc(user.uid)
           .get();
+
+      if (!context.mounted) return;
 
       if (!userDoc.exists) {
         GlobalMethod.showErrorDialog(
@@ -280,13 +282,16 @@ class TaskWidget extends StatelessWidget {
           .doc(taskId)
           .delete();
 
+      if (!context.mounted) return;
+
       await Fluttertoast.showToast(
         msg: AppLocalizations.of(context)!.taskDeleted,
         toastLength: Toast.LENGTH_LONG,
-        backgroundColor: Colors.grey,
+        backgroundColor: AppTheme.lightTextColor,
         fontSize: isLargeTablet ? 20.0 : 18.0,
       );
     } catch (error) {
+      if (!context.mounted) return;
       GlobalMethod.showErrorDialog(
         error: AppLocalizations.of(context)!.taskDeleteError,
         context: context,

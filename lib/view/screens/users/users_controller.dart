@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:tuncbt/core/models/user_model.dart';
 import 'package:tuncbt/view/screens/users/users_repository.dart';
@@ -21,7 +22,7 @@ class UserController extends GetxController {
         users.assignAll(usersList);
       },
       onError: (error) {
-        print('Error fetching users: $error');
+        debugPrint('Error fetching users: $error');
       },
     );
   }
@@ -34,7 +35,7 @@ class UserController extends GetxController {
         users[index] = user;
       }
     } catch (e) {
-      print('Error updating user: $e');
+      debugPrint('Error updating user: $e');
     }
   }
 }

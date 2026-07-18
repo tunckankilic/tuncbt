@@ -55,7 +55,7 @@ class NavigationService extends GetxService {
         return await Get.toNamed<T>(route, arguments: arguments);
       }
     } catch (e) {
-      print('NavigationService: Navigation error: $e');
+      debugPrint('NavigationService: Navigation error: $e');
       _handleNavigationError(e);
       return null;
     }
@@ -126,11 +126,11 @@ class NavigationService extends GetxService {
       final taskId = data['taskId'] as String?;
       final uploadedBy = data['uploadedBy'] as String?;
 
-      print(
+      debugPrint(
           'NavigationService: Handling notification - Type: $type, TaskID: $taskId');
 
       if (taskId == null || uploadedBy == null) {
-        print('NavigationService: Invalid notification data');
+        debugPrint('NavigationService: Invalid notification data');
         return;
       }
 
@@ -146,12 +146,12 @@ class NavigationService extends GetxService {
           );
           break;
         default:
-          print('NavigationService: Unknown notification type: $type');
+          debugPrint('NavigationService: Unknown notification type: $type');
           // Default to tasks screen
           await navigateToTasks();
       }
     } catch (e) {
-      print('NavigationService: Error handling notification navigation: $e');
+      debugPrint('NavigationService: Error handling notification navigation: $e');
       // Fallback to tasks screen
       await navigateToTasks();
     }
@@ -212,7 +212,7 @@ class NavigationService extends GetxService {
   }
 
   void _handleNavigationError(dynamic error) {
-    print('NavigationService: Navigation failed: $error');
+    debugPrint('NavigationService: Navigation failed: $error');
 
     // Show user-friendly error message
     Get.snackbar(
@@ -242,9 +242,9 @@ class NavigationService extends GetxService {
 
   // Debug method to print current navigation stack
   void debugPrintNavigationStack() {
-    print('NavigationService: Current route: ${Get.currentRoute}');
-    print('NavigationService: Previous route: ${Get.routing.previous}');
-    print(
+    debugPrint('NavigationService: Current route: ${Get.currentRoute}');
+    debugPrint('NavigationService: Previous route: ${Get.routing.previous}');
+    debugPrint(
         'NavigationService: Navigation stack depth: ${Get.routing.route?.navigator?.canPop()}');
   }
 }

@@ -51,7 +51,7 @@ class ProfileScreen extends GetView<InnerScreenController> {
           return Center(
             child: Text(
               controller.errorMessage.value,
-              style: TextStyle(color: Colors.red, fontSize: 16.sp),
+              style: TextStyle(color: AppTheme.errorColor, fontSize: 16.sp),
             ),
           );
         }
@@ -61,7 +61,7 @@ class ProfileScreen extends GetView<InnerScreenController> {
           return Center(
             child: Text(
               AppLocalizations.of(context)!.userNotFound,
-              style: TextStyle(color: Colors.red, fontSize: 16.sp),
+              style: TextStyle(color: AppTheme.errorColor, fontSize: 16.sp),
             ),
           );
         }
@@ -88,15 +88,19 @@ class ProfileScreen extends GetView<InnerScreenController> {
                   // Edit Button (sadece kendi profilinde görünsün)
                   if (userType == UserType.currentUser)
                     Padding(
-                      padding: EdgeInsets.only(bottom: isLargeTablet ? 16.0 : 12.h),
+                      padding:
+                          EdgeInsets.only(bottom: isLargeTablet ? 16.0 : 12.h),
                       child: Align(
                         alignment: Alignment.centerRight,
                         child: ElevatedButton.icon(
-                          onPressed: () => _showEditProfileModal(context, user, isLargeTablet),
-                          icon: Icon(Icons.edit, size: isLargeTablet ? 20.0 : 18.sp),
+                          onPressed: () => _showEditProfileModal(
+                              context, user, isLargeTablet),
+                          icon: Icon(Icons.edit,
+                              size: isLargeTablet ? 20.0 : 18.sp),
                           label: Text(
                             'Profili Düzenle',
-                            style: TextStyle(fontSize: isLargeTablet ? 18.0 : 14.sp),
+                            style: TextStyle(
+                                fontSize: isLargeTablet ? 18.0 : 14.sp),
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppTheme.primaryColor,
@@ -106,7 +110,8 @@ class ProfileScreen extends GetView<InnerScreenController> {
                               vertical: isLargeTablet ? 16.0 : 12.h,
                             ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
+                              borderRadius: BorderRadius.circular(
+                                  isLargeTablet ? 12.0 : 8.r),
                             ),
                           ),
                         ),
@@ -195,7 +200,7 @@ class ProfileScreen extends GetView<InnerScreenController> {
             user.position,
             style: TextStyle(
               fontSize: isLargeTablet ? 20.0 : 16.sp,
-              color: Colors.grey,
+              color: AppTheme.lightTextColor,
             ),
           ),
         ],
@@ -253,7 +258,7 @@ class ProfileScreen extends GetView<InnerScreenController> {
                 item.label,
                 style: TextStyle(
                   fontSize: isLargeTablet ? 18.0 : 14.sp,
-                  color: Colors.grey,
+                  color: AppTheme.lightTextColor,
                 ),
               ),
               Text(
@@ -279,7 +284,7 @@ class ProfileScreen extends GetView<InnerScreenController> {
       child: ElevatedButton(
         onPressed: () => _showDeleteAccountDialog(context, isLargeTablet),
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.red,
+          backgroundColor: AppTheme.errorColor,
           foregroundColor: Colors.white,
           padding: EdgeInsets.symmetric(
             vertical: isLargeTablet ? 20.0 : 12.h,
@@ -310,7 +315,8 @@ class ProfileScreen extends GetView<InnerScreenController> {
     );
   }
 
-  void _showEditProfileModal(BuildContext context, UserModel user, bool isLargeTablet) {
+  void _showEditProfileModal(
+      BuildContext context, UserModel user, bool isLargeTablet) {
     final nameController = TextEditingController(text: user.name);
     final phoneController = TextEditingController(text: user.phoneNumber);
     final positionController = TextEditingController(text: user.position);
@@ -365,7 +371,7 @@ class ProfileScreen extends GetView<InnerScreenController> {
                 style: TextStyle(
                   fontSize: isLargeTablet ? 18.0 : 14.sp,
                   fontWeight: FontWeight.w600,
-                  color: Colors.grey[700],
+                  color: AppTheme.lightTextColor,
                 ),
               ),
               SizedBox(height: isLargeTablet ? 12.0 : 8.h),
@@ -374,13 +380,17 @@ class ProfileScreen extends GetView<InnerScreenController> {
                 style: TextStyle(fontSize: isLargeTablet ? 18.0 : 16.sp),
                 decoration: InputDecoration(
                   hintText: 'Adınızı giriniz',
-                  prefixIcon: Icon(Icons.person, size: isLargeTablet ? 28.0 : 24.sp),
+                  prefixIcon:
+                      Icon(Icons.person, size: isLargeTablet ? 28.0 : 24.sp),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
+                    borderRadius:
+                        BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
-                    borderSide: BorderSide(color: AppTheme.primaryColor, width: 2),
+                    borderRadius:
+                        BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
+                    borderSide:
+                        BorderSide(color: AppTheme.primaryColor, width: 2),
                   ),
                   contentPadding: EdgeInsets.symmetric(
                     vertical: isLargeTablet ? 20.0 : 16.h,
@@ -396,7 +406,7 @@ class ProfileScreen extends GetView<InnerScreenController> {
                 style: TextStyle(
                   fontSize: isLargeTablet ? 18.0 : 14.sp,
                   fontWeight: FontWeight.w600,
-                  color: Colors.grey[700],
+                  color: AppTheme.lightTextColor,
                 ),
               ),
               SizedBox(height: isLargeTablet ? 12.0 : 8.h),
@@ -406,13 +416,17 @@ class ProfileScreen extends GetView<InnerScreenController> {
                 style: TextStyle(fontSize: isLargeTablet ? 18.0 : 16.sp),
                 decoration: InputDecoration(
                   hintText: 'Telefon numaranızı giriniz',
-                  prefixIcon: Icon(Icons.phone, size: isLargeTablet ? 28.0 : 24.sp),
+                  prefixIcon:
+                      Icon(Icons.phone, size: isLargeTablet ? 28.0 : 24.sp),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
+                    borderRadius:
+                        BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
-                    borderSide: BorderSide(color: AppTheme.primaryColor, width: 2),
+                    borderRadius:
+                        BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
+                    borderSide:
+                        BorderSide(color: AppTheme.primaryColor, width: 2),
                   ),
                   contentPadding: EdgeInsets.symmetric(
                     vertical: isLargeTablet ? 20.0 : 16.h,
@@ -428,13 +442,14 @@ class ProfileScreen extends GetView<InnerScreenController> {
                 style: TextStyle(
                   fontSize: isLargeTablet ? 18.0 : 14.sp,
                   fontWeight: FontWeight.w600,
-                  color: Colors.grey[700],
+                  color: AppTheme.lightTextColor,
                 ),
               ),
               SizedBox(height: isLargeTablet ? 12.0 : 8.h),
               GestureDetector(
                 onTap: () {
-                  _showPositionPicker(context, positionController, isLargeTablet);
+                  _showPositionPicker(
+                      context, positionController, isLargeTablet);
                 },
                 child: AbsorbPointer(
                   child: TextField(
@@ -442,14 +457,19 @@ class ProfileScreen extends GetView<InnerScreenController> {
                     style: TextStyle(fontSize: isLargeTablet ? 18.0 : 16.sp),
                     decoration: InputDecoration(
                       hintText: 'Pozisyonunuzu seçiniz',
-                      prefixIcon: Icon(Icons.work, size: isLargeTablet ? 28.0 : 24.sp),
-                      suffixIcon: Icon(Icons.arrow_drop_down, size: isLargeTablet ? 32.0 : 28.sp),
+                      prefixIcon:
+                          Icon(Icons.work, size: isLargeTablet ? 28.0 : 24.sp),
+                      suffixIcon: Icon(Icons.arrow_drop_down,
+                          size: isLargeTablet ? 32.0 : 28.sp),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
+                        borderRadius:
+                            BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
-                        borderSide: BorderSide(color: AppTheme.primaryColor, width: 2),
+                        borderRadius:
+                            BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
+                        borderSide:
+                            BorderSide(color: AppTheme.primaryColor, width: 2),
                       ),
                       contentPadding: EdgeInsets.symmetric(
                         vertical: isLargeTablet ? 20.0 : 16.h,
@@ -484,6 +504,7 @@ class ProfileScreen extends GetView<InnerScreenController> {
                       phoneNumber: phoneController.text.trim(),
                       position: positionController.text.trim(),
                     );
+                    if (!context.mounted) return;
                     Navigator.pop(context);
                   },
                   style: ElevatedButton.styleFrom(
@@ -493,7 +514,8 @@ class ProfileScreen extends GetView<InnerScreenController> {
                       vertical: isLargeTablet ? 20.0 : 16.h,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
+                      borderRadius:
+                          BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
                     ),
                   ),
                   child: Obx(() => controller.isLoading.value
@@ -563,8 +585,9 @@ class ProfileScreen extends GetView<InnerScreenController> {
                       width: isLargeTablet ? 48.0 : 40.w,
                       height: isLargeTablet ? 48.0 : 40.w,
                       decoration: BoxDecoration(
-                        color: AppTheme.primaryColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
+                        color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                        borderRadius:
+                            BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
                       ),
                       child: Icon(
                         Icons.work,
@@ -585,7 +608,7 @@ class ProfileScreen extends GetView<InnerScreenController> {
                           : Icons.circle_outlined,
                       color: positionController.text == position
                           ? AppTheme.primaryColor
-                          : Colors.grey,
+                          : AppTheme.lightTextColor,
                       size: isLargeTablet ? 28.0 : 24.sp,
                     ),
                     onTap: () {
@@ -609,12 +632,12 @@ class ProfileScreen extends GetView<InnerScreenController> {
         title: Text(
           AppLocalizations.of(context)!.deleteAccount,
           style: TextStyle(
-            color: Colors.red,
+            color: AppTheme.errorColor,
             fontSize: isLargeTablet ? 24.0 : 20.0,
             fontWeight: FontWeight.bold,
           ),
         ),
-        content: Container(
+        content: SizedBox(
           width: isLargeTablet ? 600.0 : null,
           child: Text(
             AppLocalizations.of(context)!.deleteAccountConfirm,
@@ -656,7 +679,7 @@ class ProfileScreen extends GetView<InnerScreenController> {
             child: Text(
               AppLocalizations.of(context)!.delete,
               style: TextStyle(
-                color: Colors.red,
+                color: AppTheme.errorColor,
                 fontSize: isLargeTablet ? 18.0 : 16.0,
                 fontWeight: FontWeight.bold,
               ),

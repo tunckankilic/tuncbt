@@ -36,7 +36,7 @@ class GlassmorphicButton extends StatefulWidget {
   final bool isLargeTablet;
 
   const GlassmorphicButton({
-    Key? key,
+    super.key,
     required this.text,
     this.onPressed,
     this.icon,
@@ -57,7 +57,7 @@ class GlassmorphicButton extends StatefulWidget {
     this.elevation = 4.0,
     this.fullWidth = false,
     this.isLargeTablet = false,
-  }) : super(key: key);
+  });
 
   @override
   State<GlassmorphicButton> createState() => _GlassmorphicButtonState();
@@ -178,14 +178,14 @@ class _GlassmorphicButtonState extends State<GlassmorphicButton>
         return BoxDecoration(
           borderRadius: BorderRadius.circular(widget.borderRadius.r),
           border: Border.all(
-            color: Colors.white.withOpacity(0.2),
+            color: Colors.white.withValues(alpha: 0.2),
             width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
               color: isDarkMode
-                  ? Colors.black.withOpacity(0.3)
-                  : AppTheme.shadowColor.withOpacity(0.15),
+                  ? Colors.black.withValues(alpha: 0.3)
+                  : AppTheme.shadowColor.withValues(alpha: 0.15),
               spreadRadius: 0,
               blurRadius: _elevationAnimation.value * 2,
               offset: Offset(0, _elevationAnimation.value),
@@ -207,7 +207,7 @@ class _GlassmorphicButtonState extends State<GlassmorphicButton>
           boxShadow: [
             BoxShadow(
               color: (widget.gradientColors?.first ?? AppTheme.primaryColor)
-                  .withOpacity(0.3),
+                  .withValues(alpha: 0.3),
               spreadRadius: 0,
               blurRadius: _elevationAnimation.value * 2,
               offset: Offset(0, _elevationAnimation.value),
@@ -220,23 +220,23 @@ class _GlassmorphicButtonState extends State<GlassmorphicButton>
         return BoxDecoration(
           borderRadius: BorderRadius.circular(widget.borderRadius.r),
           color: widget.backgroundColor ??
-              (isDarkMode ? AppTheme.surfaceColor : Colors.grey.shade200),
+              (isDarkMode ? AppTheme.surfaceColor : AppTheme.outlineVariantColor),
           boxShadow: _isPressed
               ? [
                   BoxShadow(
-                    color: isDarkMode ? Colors.black26 : Colors.grey.shade300,
+                    color: isDarkMode ? Colors.black26 : AppTheme.outlineVariantColor,
                     offset: const Offset(2, 2),
                     blurRadius: 4,
                   ),
                 ]
               : [
                   BoxShadow(
-                    color: isDarkMode ? Colors.black54 : Colors.grey.shade400,
+                    color: isDarkMode ? AppTheme.lightTextColor : AppTheme.outlineColor,
                     offset: const Offset(4, 4),
                     blurRadius: 8,
                   ),
                   BoxShadow(
-                    color: isDarkMode ? Colors.grey.shade800 : Colors.white,
+                    color: isDarkMode ? AppTheme.inverseSurfaceColor : Colors.white,
                     offset: const Offset(-4, -4),
                     blurRadius: 8,
                   ),
@@ -255,8 +255,8 @@ class _GlassmorphicButtonState extends State<GlassmorphicButton>
           boxShadow: [
             BoxShadow(
               color: isDarkMode
-                  ? Colors.black.withOpacity(0.2)
-                  : AppTheme.shadowColor.withOpacity(0.1),
+                  ? Colors.black.withValues(alpha: 0.2)
+                  : AppTheme.shadowColor.withValues(alpha: 0.1),
               spreadRadius: 0,
               blurRadius: _elevationAnimation.value,
               offset: Offset(0, _elevationAnimation.value * 0.5),
@@ -276,7 +276,7 @@ class _GlassmorphicButtonState extends State<GlassmorphicButton>
           boxShadow: [
             BoxShadow(
               color: (widget.backgroundColor ?? AppTheme.primaryColor)
-                  .withOpacity(0.3),
+                  .withValues(alpha: 0.3),
               spreadRadius: 0,
               blurRadius: _elevationAnimation.value * 2,
               offset: Offset(0, _elevationAnimation.value),
@@ -334,8 +334,8 @@ class _GlassmorphicButtonState extends State<GlassmorphicButton>
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Colors.white.withOpacity(0.2),
-                  Colors.white.withOpacity(0.1),
+                  Colors.white.withValues(alpha: 0.2),
+                  Colors.white.withValues(alpha: 0.1),
                 ],
               ),
             ),
@@ -360,11 +360,11 @@ class _GlassmorphicButtonState extends State<GlassmorphicButton>
       case ButtonStyle.glassmorphic:
         return Theme.of(context).brightness == Brightness.dark
             ? Colors.white
-            : Colors.black87;
+            : AppTheme.textColor;
       case ButtonStyle.neumorphic:
         return Theme.of(context).brightness == Brightness.dark
             ? Colors.white70
-            : Colors.black87;
+            : AppTheme.textColor;
       case ButtonStyle.filled:
       case ButtonStyle.gradient:
         return Colors.white;
@@ -382,14 +382,14 @@ class ModernPrimaryButton extends StatelessWidget {
   final bool isLargeTablet;
 
   const ModernPrimaryButton({
-    Key? key,
+    super.key,
     required this.text,
     this.onPressed,
     this.icon,
     this.isLoading = false,
     this.fullWidth = false,
     this.isLargeTablet = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -415,14 +415,14 @@ class ModernSecondaryButton extends StatelessWidget {
   final bool isLargeTablet;
 
   const ModernSecondaryButton({
-    Key? key,
+    super.key,
     required this.text,
     this.onPressed,
     this.icon,
     this.isLoading = false,
     this.fullWidth = false,
     this.isLargeTablet = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -448,14 +448,14 @@ class ModernGlassButton extends StatelessWidget {
   final bool isLargeTablet;
 
   const ModernGlassButton({
-    Key? key,
+    super.key,
     required this.text,
     this.onPressed,
     this.icon,
     this.isLoading = false,
     this.fullWidth = false,
     this.isLargeTablet = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -480,14 +480,14 @@ class ModernNeumorphicButton extends StatelessWidget {
   final bool isLargeTablet;
 
   const ModernNeumorphicButton({
-    Key? key,
+    super.key,
     required this.text,
     this.onPressed,
     this.icon,
     this.isLoading = false,
     this.fullWidth = false,
     this.isLargeTablet = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

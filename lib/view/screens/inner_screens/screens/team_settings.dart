@@ -1,3 +1,4 @@
+import 'package:tuncbt/core/config/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -9,7 +10,7 @@ import 'package:tuncbt/view/screens/inner_screens/screens/invite_members.dart';
 class TeamSettingsScreen extends StatelessWidget {
   static const routeName = "/team-settings";
 
-  const TeamSettingsScreen({Key? key}) : super(key: key);
+  const TeamSettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -171,10 +172,10 @@ class TeamSettingsScreen extends StatelessWidget {
                 horizontal: isLargeTablet ? 24.0 : 16.0,
                 vertical: isLargeTablet ? 12.0 : 8.0,
               ),
-              onTap: () => Share.share(
-                l10n.shareReferralCodeMessage(team.referralCode),
+              onTap: () => SharePlus.instance.share(ShareParams(
+                text: l10n.shareReferralCodeMessage(team.referralCode),
                 subject: l10n.shareReferralCode,
-              ),
+              )),
             ),
           ],
         ),
@@ -185,7 +186,7 @@ class TeamSettingsScreen extends StatelessWidget {
   Widget _buildDangerZoneSection(BuildContext context,
       TeamController teamController, l10n, bool isLargeTablet) {
     return Card(
-      color: Colors.red.shade50,
+      color: AppTheme.errorColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(isLargeTablet ? 16.0 : 12.0),
       ),
@@ -199,20 +200,20 @@ class TeamSettingsScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: isLargeTablet ? 24.0 : 18.sp,
                 fontWeight: FontWeight.bold,
-                color: Colors.red,
+                color: AppTheme.errorColor,
               ),
             ),
             SizedBox(height: isLargeTablet ? 24.0 : 16.h),
             ListTile(
               leading: Icon(
                 Icons.exit_to_app,
-                color: Colors.red,
+                color: AppTheme.errorColor,
                 size: isLargeTablet ? 32.0 : 24.0,
               ),
               title: Text(
                 l10n.leaveTeam,
                 style: TextStyle(
-                  color: Colors.red,
+                  color: AppTheme.errorColor,
                   fontSize: isLargeTablet ? 18.0 : 16.0,
                 ),
               ),
@@ -241,7 +242,7 @@ class TeamSettingsScreen extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        content: Container(
+        content: SizedBox(
           width: isLargeTablet ? 600.0 : null,
           child: Text(
             l10n.leaveTeamConfirm,
@@ -282,7 +283,7 @@ class TeamSettingsScreen extends StatelessWidget {
             child: Text(
               l10n.leave,
               style: TextStyle(
-                color: Colors.red,
+                color: AppTheme.errorColor,
                 fontSize: isLargeTablet ? 18.0 : 16.0,
                 fontWeight: FontWeight.bold,
               ),

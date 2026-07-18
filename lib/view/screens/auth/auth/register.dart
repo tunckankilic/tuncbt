@@ -11,7 +11,7 @@ import 'package:tuncbt/view/screens/auth/auth_controller.dart';
 class SignUp extends GetView<AuthController> {
   static const routeName = "/register";
 
-  SignUp({Key? key}) : super(key: key);
+  SignUp({super.key});
 
   final _signUpFormKey = GlobalKey<FormState>();
 
@@ -63,7 +63,7 @@ class SignUp extends GetView<AuthController> {
           ),
           if (controller.isTeamLoading.value)
             Container(
-              color: Colors.black54,
+              color: AppTheme.lightTextColor,
               child: const Center(
                 child: CircularProgressIndicator(),
               ),
@@ -123,7 +123,7 @@ class SignUp extends GetView<AuthController> {
                       text: AppLocalizations.of(context)!.login,
                       style: TextStyle(
                         decoration: TextDecoration.underline,
-                        color: Colors.red[200],
+                        color: AppTheme.errorContainerColor,
                         fontWeight: FontWeight.bold,
                         fontSize: isLargeTablet ? 20.0 : 16.sp,
                       ),
@@ -147,10 +147,10 @@ class SignUp extends GetView<AuthController> {
     return Container(
       padding: EdgeInsets.all(isLargeTablet ? 24.0 : 16.0),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.9),
+        color: Colors.white.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(isLargeTablet ? 12.0 : 8.0),
         border: Border.all(
-          color: Colors.blue,
+          color: AppTheme.primaryColor,
           width: isLargeTablet ? 2.0 : 1.0,
         ),
       ),
@@ -160,7 +160,7 @@ class SignUp extends GetView<AuthController> {
           Text(
             AppLocalizations.of(context)!.referralCode,
             style: TextStyle(
-              color: Colors.black87,
+              color: AppTheme.textColor,
               fontSize: isLargeTablet ? 20.0 : 16.sp,
               fontWeight: FontWeight.w500,
             ),
@@ -177,7 +177,7 @@ class SignUp extends GetView<AuthController> {
                   decoration: InputDecoration(
                     hintText: 'XXXXXXXX',
                     hintStyle: TextStyle(
-                      color: Colors.black54,
+                      color: AppTheme.lightTextColor,
                       fontSize: isLargeTablet ? 18.0 : 16.sp,
                     ),
                     suffixIcon: IconButton(
@@ -208,7 +208,7 @@ class SignUp extends GetView<AuthController> {
           Text(
             AppLocalizations.of(context)!.referralCodeOptional,
             style: TextStyle(
-              color: Colors.black54,
+              color: AppTheme.lightTextColor,
               fontSize: isLargeTablet ? 14.0 : 12.sp,
               fontStyle: FontStyle.italic,
             ),
@@ -231,7 +231,7 @@ class SignUp extends GetView<AuthController> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        content: Container(
+        content: SizedBox(
           width: isLargeTablet ? 600.0 : null,
           child: Text(
             AppLocalizations.of(context)!.referralCodeDescription,
@@ -268,10 +268,10 @@ class SignUp extends GetView<AuthController> {
     return Container(
       padding: EdgeInsets.all(isLargeTablet ? 24.0 : 16.0),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.9),
+        color: Colors.white.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(isLargeTablet ? 12.0 : 8.0),
         border: Border.all(
-          color: Colors.green,
+          color: AppTheme.successColor,
           width: isLargeTablet ? 2.0 : 1.0,
         ),
       ),
@@ -281,7 +281,7 @@ class SignUp extends GetView<AuthController> {
           Text(
             AppLocalizations.of(context)!.joinTeam,
             style: TextStyle(
-              color: Colors.black87,
+              color: AppTheme.textColor,
               fontSize: isLargeTablet ? 20.0 : 16.sp,
               fontWeight: FontWeight.w500,
             ),
@@ -291,7 +291,7 @@ class SignUp extends GetView<AuthController> {
             children: [
               Icon(
                 Icons.group,
-                color: Colors.green,
+                color: AppTheme.successColor,
                 size: isLargeTablet ? 32.0 : 24.sp,
               ),
               SizedBox(width: isLargeTablet ? 12.0 : 8.0),
@@ -348,7 +348,7 @@ class SignUp extends GetView<AuthController> {
             focusedBorder: const UnderlineInputBorder(
                 borderSide: BorderSide(color: Colors.white)),
             errorBorder: const UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.red)),
+                borderSide: BorderSide(color: AppTheme.errorColor)),
           ),
         ),
         SizedBox(
@@ -368,7 +368,7 @@ class SignUp extends GetView<AuthController> {
             focusedBorder: const UnderlineInputBorder(
                 borderSide: BorderSide(color: Colors.white)),
             errorBorder: const UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.red)),
+                borderSide: BorderSide(color: AppTheme.errorColor)),
           ),
         ),
       ],
@@ -406,7 +406,7 @@ class SignUp extends GetView<AuthController> {
                 errorBuilder: (context, error, stackTrace) => Icon(
                   Icons.person,
                   size: isLargeTablet ? containerSize * 0.5 : size.width * 0.12,
-                  color: Colors.grey,
+                  color: AppTheme.lightTextColor,
                 ),
               );
             }
@@ -423,7 +423,7 @@ class SignUp extends GetView<AuthController> {
       onTap: () => controller.showImageDialog(),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.pink,
+          color: AppTheme.primaryColor,
           border: Border.all(
             width: isLargeTablet ? 3.0 : 2.0,
             color: Colors.white,
@@ -468,7 +468,7 @@ class SignUp extends GetView<AuthController> {
             focusedBorder: const UnderlineInputBorder(
                 borderSide: BorderSide(color: Colors.white)),
             errorBorder: const UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.red)),
+                borderSide: BorderSide(color: AppTheme.errorColor)),
           ),
         ));
   }
@@ -497,7 +497,7 @@ class SignUp extends GetView<AuthController> {
             focusedBorder: const UnderlineInputBorder(
                 borderSide: BorderSide(color: Colors.white)),
             errorBorder: const UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.red)),
+                borderSide: BorderSide(color: AppTheme.errorColor)),
           ),
         ));
   }
@@ -516,7 +516,7 @@ class SignUp extends GetView<AuthController> {
         focusedBorder: const UnderlineInputBorder(
             borderSide: BorderSide(color: Colors.white)),
         errorBorder: const UnderlineInputBorder(
-            borderSide: BorderSide(color: Colors.red)),
+            borderSide: BorderSide(color: AppTheme.errorColor)),
       ),
     );
   }
@@ -540,7 +540,7 @@ class SignUp extends GetView<AuthController> {
           focusedBorder: const UnderlineInputBorder(
               borderSide: BorderSide(color: Colors.white)),
           errorBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: Colors.red)),
+              borderSide: BorderSide(color: AppTheme.errorColor)),
           disabledBorder: const UnderlineInputBorder(
               borderSide: BorderSide(color: Colors.white)),
         ),
@@ -728,7 +728,7 @@ class SignUp extends GetView<AuthController> {
               }
             : null,
         style: ElevatedButton.styleFrom(
-          backgroundColor: canSignUp ? AppTheme.primaryColor : Colors.grey,
+          backgroundColor: canSignUp ? AppTheme.primaryColor : AppTheme.lightTextColor,
           padding: EdgeInsets.symmetric(
             horizontal: isLargeTablet ? 60.0 : 40.w,
             vertical: isLargeTablet ? 20.0 : 12.h,
