@@ -49,7 +49,7 @@ class PushNotificationSystems extends GetxController {
     );
 
     await _flutterLocalNotificationsPlugin.initialize(
-      initializationSettings,
+      settings: initializationSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
         debugPrint('Bildirime tıklandı: ${response.payload}');
         _handleNotificationTap(response.payload);
@@ -169,10 +169,10 @@ class PushNotificationSystems extends GetxController {
 
       if (notification != null) {
         await _flutterLocalNotificationsPlugin.show(
-          notification.hashCode,
-          notification.title ?? 'Yeni Bildirim',
-          notification.body,
-          NotificationDetails(
+          id: notification.hashCode,
+          title: notification.title ?? 'Yeni Bildirim',
+          body: notification.body,
+          notificationDetails: NotificationDetails(
             android: AndroidNotificationDetails(
               _notificationChannelId,
               _notificationChannelName,

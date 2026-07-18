@@ -914,7 +914,7 @@ class ChatController extends GetxController {
           break;
 
         case MessageType.audio:
-          result = await FilePicker.platform.pickFiles(
+          result = await FilePicker.pickFiles(
             type: FileType.audio,
           );
           if (result != null && result.files.single.path != null) {

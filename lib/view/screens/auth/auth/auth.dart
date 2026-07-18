@@ -1,8 +1,6 @@
-import 'package:tuncbt/core/config/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:tuncbt/l10n/app_localizations.dart';
 import 'package:tuncbt/view/screens/auth/auth_controller.dart';
 import 'package:tuncbt/view/screens/auth/auth/forget_pass.dart';
@@ -19,45 +17,7 @@ class AuthScreen extends GetView<AuthController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          _buildBackgroundImage(),
-          _buildGradientOverlay(),
-          _buildScrollableContent(context),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBackgroundImage() {
-    return Obx(() => CachedNetworkImage(
-          imageUrl:
-              "https://media.istockphoto.com/photos/businesswoman-using-computer-in-dark-office-picture-id557608443?k=6&m=557608443&s=612x612&w=0&h=fWWESl6nk7T6ufo4sRjRBSeSiaiVYAzVrY-CLlfMptM=",
-          placeholder: (context, url) => Image.asset(
-            'assets/images/wallpaper.jpg',
-            fit: BoxFit.cover,
-          ),
-          errorWidget: (context, url, error) => const Icon(Icons.error),
-          width: double.infinity,
-          height: double.infinity,
-          fit: BoxFit.cover,
-          alignment: FractionalOffset(controller.animationValue.value, 0),
-        ));
-  }
-
-  Widget _buildGradientOverlay() {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.black.withValues(alpha: 0.7),
-            Colors.black.withValues(alpha: 0.4),
-            Colors.transparent,
-          ],
-        ),
-      ),
+      body: _buildScrollableContent(context),
     );
   }
 
@@ -98,20 +58,14 @@ class AuthScreen extends GetView<AuthController> {
   }
 
   Widget _buildTitle(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isLargeTablet = screenWidth >= 1200;
-
     return Text(
       isLogin ? 'Login' : 'Sign Up',
-      style: TextStyle(
-        color: Colors.white,
-        fontWeight: FontWeight.bold,
-        fontSize: isLargeTablet ? 48.0 : 32.sp,
-      ),
+      style: Theme.of(context).textTheme.headlineMedium,
     );
   }
 
   Widget _buildToggleAuthModeText(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final screenWidth = MediaQuery.of(context).size.width;
     final isLargeTablet = screenWidth >= 1200;
     final fontSize = isLargeTablet ? 20.0 : 16.sp;
@@ -126,12 +80,12 @@ class AuthScreen extends GetView<AuthController> {
               text: isLogin
                   ? 'Don\'t have an account? '
                   : 'Already have an account? ',
-              style: const TextStyle(color: Colors.white70),
+              style: TextStyle(color: scheme.onSurfaceVariant),
             ),
             TextSpan(
               text: isLogin ? 'Sign Up' : 'Login',
               style: TextStyle(
-                color: AppTheme.inversePrimaryColor,
+                color: scheme.primary,
                 fontWeight: FontWeight.bold,
                 decoration: TextDecoration.underline,
               ),
@@ -168,87 +122,57 @@ class AuthScreen extends GetView<AuthController> {
   }
 
   Widget _buildFullNameField(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isLargeTablet = screenWidth >= 1200;
-
     return TextFormField(
       controller: controller.fullNameController,
       validator: (value) => value!.isEmpty ? "This Field is missing" : null,
-      style: TextStyle(
-        color: Colors.white,
-        fontSize: isLargeTablet ? 18.0 : 16.sp,
-      ),
-      decoration: _inputDecoration('Full name', context: context),
+      decoration: _inputDecoration('Full name'),
     );
   }
 
   Widget _buildEmailField(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isLargeTablet = screenWidth >= 1200;
-
     return TextFormField(
       controller: controller.emailController,
+      keyboardType: TextInputType.emailAddress,
       validator: (value) => value!.isEmpty || !value.contains("@")
           ? "Please enter a valid Email address"
           : null,
-      style: TextStyle(
-        color: Colors.white,
-        fontSize: isLargeTablet ? 18.0 : 16.sp,
-      ),
-      decoration: _inputDecoration('Email', context: context),
+      decoration: _inputDecoration('Email'),
     );
   }
 
   Widget _buildPasswordField(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isLargeTablet = screenWidth >= 1200;
-
     return Obx(() => TextFormField(
           controller: controller.passwordController,
           obscureText: controller.obscureText.value,
           validator: (value) => value!.isEmpty || value.length < 7
               ? "Please enter a valid password"
               : null,
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: isLargeTablet ? 18.0 : 16.sp,
+          decoration: _inputDecoration(
+            'Password',
+            suffixIcon: IconButton(
+              icon: Icon(
+                controller.obscureText.value
+                    ? Icons.visibility
+                    : Icons.visibility_off,
+              ),
+              onPressed: controller.toggleObscureText,
+            ),
           ),
-          decoration: _inputDecoration('Password',
-              context: context,
-              suffixIcon: IconButton(
-                icon: Icon(
-                  controller.obscureText.value
-                      ? Icons.visibility
-                      : Icons.visibility_off,
-                  color: Colors.white70,
-                  size: isLargeTablet ? 28.0 : 24.sp,
-                ),
-                onPressed: controller.toggleObscureText,
-              )),
         ));
   }
 
   Widget _buildPhoneNumberField(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isLargeTablet = screenWidth >= 1200;
-
     return TextFormField(
       controller: controller.phoneNumberController,
+      keyboardType: TextInputType.phone,
       validator: (value) =>
           value!.isEmpty ? AppLocalizations.of(context)!.fieldRequired : null,
-      style: TextStyle(
-        color: Colors.white,
-        fontSize: isLargeTablet ? 18.0 : 16.sp,
-      ),
-      decoration: _inputDecoration(AppLocalizations.of(context)!.registerPhone,
-          context: context),
+      decoration:
+          _inputDecoration(AppLocalizations.of(context)!.registerPhone),
     );
   }
 
   Widget _buildPositionField(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isLargeTablet = screenWidth >= 1200;
-
     return GestureDetector(
       onTap: () => controller.showJobCategoriesDialog(),
       child: AbsorbPointer(
@@ -257,75 +181,32 @@ class AuthScreen extends GetView<AuthController> {
           validator: (value) => value!.isEmpty
               ? AppLocalizations.of(context)!.fieldRequired
               : null,
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: isLargeTablet ? 18.0 : 16.sp,
-          ),
-          decoration: _inputDecoration(
-              AppLocalizations.of(context)!.registerPosition,
-              context: context),
+          decoration:
+              _inputDecoration(AppLocalizations.of(context)!.registerPosition),
         ),
       ),
     );
   }
 
-  InputDecoration _inputDecoration(String hint,
-      {Widget? suffixIcon, BuildContext? context}) {
-    final screenWidth = context != null ? MediaQuery.of(context).size.width : 0;
-    final isLargeTablet = screenWidth >= 1200;
-    final fontSize = isLargeTablet ? 18.0 : 16.sp;
-
+  InputDecoration _inputDecoration(String hint, {Widget? suffixIcon}) {
     return InputDecoration(
-      hintText: hint,
-      hintStyle: TextStyle(
-        color: Colors.white70,
-        fontSize: fontSize,
-      ),
-      enabledBorder: UnderlineInputBorder(
-          borderSide: BorderSide(
-        color: Colors.white70,
-        width: isLargeTablet ? 2.0 : 1.0,
-      )),
-      focusedBorder: UnderlineInputBorder(
-          borderSide: BorderSide(
-        color: Colors.white,
-        width: isLargeTablet ? 2.0 : 1.0,
-      )),
-      errorBorder: UnderlineInputBorder(
-          borderSide: BorderSide(
-        color: AppTheme.errorColor,
-        width: isLargeTablet ? 2.0 : 1.0,
-      )),
-      focusedErrorBorder: UnderlineInputBorder(
-          borderSide: BorderSide(
-        color: AppTheme.errorColor,
-        width: isLargeTablet ? 2.0 : 1.0,
-      )),
+      labelText: hint,
       suffixIcon: suffixIcon,
     );
   }
 
   Widget _buildForgetPasswordButton(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isLargeTablet = screenWidth >= 1200;
-
     return Align(
       alignment: Alignment.centerRight,
       child: TextButton(
         onPressed: () => Get.to(() => const ForgetPasswordScreen()),
-        child: Text(
-          AppLocalizations.of(context)!.loginResetPassword,
-          style: TextStyle(
-            color: Colors.white70,
-            fontSize: isLargeTablet ? 16.0 : 14.sp,
-            decoration: TextDecoration.underline,
-          ),
-        ),
+        child: Text(AppLocalizations.of(context)!.loginResetPassword),
       ),
     );
   }
 
   Widget _buildSubmitButton(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final screenWidth = MediaQuery.of(context).size.width;
     final isLargeTablet = screenWidth >= 1200;
 
@@ -335,7 +216,7 @@ class AuthScreen extends GetView<AuthController> {
               : AppLocalizations.of(context)!.registerButton,
           icon: Icon(
             isLogin ? Icons.login : Icons.person_add,
-            color: Colors.white,
+            color: scheme.onPrimary,
             size: isLargeTablet ? 28.0 : 20.sp,
           ),
           onPressed: controller.isLoading.value ? null : _submitForm,

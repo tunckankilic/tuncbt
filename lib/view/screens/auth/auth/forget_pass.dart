@@ -1,8 +1,6 @@
-import 'package:tuncbt/core/config/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:tuncbt/l10n/app_localizations.dart';
 import 'package:tuncbt/view/screens/auth/auth_controller.dart';
 
@@ -14,44 +12,8 @@ class ForgetPasswordScreen extends GetView<AuthController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          _buildBackgroundImage(),
-          _buildGradientOverlay(),
-          _buildContent(context),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBackgroundImage() {
-    return Obx(() => CachedNetworkImage(
-          imageUrl:
-              "https://media.istockphoto.com/photos/businesswoman-using-computer-in-dark-office-picture-id557608443?k=6&m=557608443&s=612x612&w=0&h=fWWESl6nk7T6ufo4sRjRBSeSiaiVYAzVrY-CLlfMptM=",
-          placeholder: (context, url) => Image.asset(
-            'assets/images/wallpaper.jpg',
-            fit: BoxFit.cover,
-          ),
-          errorWidget: (context, url, error) => const Icon(Icons.error),
-          width: double.infinity,
-          height: double.infinity,
-          fit: BoxFit.cover,
-          alignment: FractionalOffset(controller.animationValue.value, 0),
-        ));
-  }
-
-  Widget _buildGradientOverlay() {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.black.withValues(alpha: 0.6),
-            Colors.black.withValues(alpha: 0.3),
-          ],
-        ),
-      ),
+      appBar: AppBar(),
+      body: _buildContent(context),
     );
   }
 
@@ -71,7 +33,7 @@ class ForgetPasswordScreen extends GetView<AuthController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(height: isLargeTablet ? 100.0 : 60.h),
+                SizedBox(height: isLargeTablet ? 60.0 : 32.h),
                 _buildTitle(context),
                 SizedBox(height: isLargeTablet ? 60.0 : 40.h),
                 _buildEmailField(context),
@@ -88,26 +50,20 @@ class ForgetPasswordScreen extends GetView<AuthController> {
   }
 
   Widget _buildTitle(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isLargeTablet = screenWidth >= 1200;
+    final textTheme = Theme.of(context).textTheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           AppLocalizations.of(context)!.forgotPasswordTitle,
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: isLargeTablet ? 48.0 : 32.sp,
-          ),
+          style: textTheme.headlineMedium,
         ),
-        SizedBox(height: isLargeTablet ? 12.0 : 8.h),
+        SizedBox(height: 8.h),
         Text(
           AppLocalizations.of(context)!.forgotPasswordSubtitle,
-          style: TextStyle(
-            color: Colors.white70,
-            fontSize: isLargeTablet ? 20.0 : 16.sp,
+          style: textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -115,110 +71,42 @@ class ForgetPasswordScreen extends GetView<AuthController> {
   }
 
   Widget _buildEmailField(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isLargeTablet = screenWidth >= 1200;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          AppLocalizations.of(context)!.forgotPasswordEmail,
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: isLargeTablet ? 20.0 : 16.sp,
-          ),
-        ),
-        SizedBox(height: isLargeTablet ? 12.0 : 8.h),
-        TextFormField(
-          controller: controller.forgetPassTextController,
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: isLargeTablet ? 18.0 : 16.sp,
-          ),
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: Colors.white,
-            hintText: AppLocalizations.of(context)!.forgotPasswordEmail,
-            hintStyle: TextStyle(
-              fontSize: isLargeTablet ? 18.0 : 16.sp,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
-              borderSide: BorderSide.none,
-            ),
-            prefixIcon: Icon(
-              Icons.email,
-              color: AppTheme.lightTextColor,
-              size: isLargeTablet ? 28.0 : 24.sp,
-            ),
-            contentPadding: EdgeInsets.symmetric(
-              vertical: isLargeTablet ? 20.0 : 16.h,
-              horizontal: isLargeTablet ? 24.0 : 16.w,
-            ),
-          ),
-        ),
-      ],
+    return TextFormField(
+      controller: controller.forgetPassTextController,
+      keyboardType: TextInputType.emailAddress,
+      decoration: InputDecoration(
+        labelText: AppLocalizations.of(context)!.forgotPasswordEmail,
+        prefixIcon: const Icon(Icons.email_outlined),
+      ),
     );
   }
 
   Widget _buildResetButton(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isLargeTablet = screenWidth >= 1200;
-
-    return Obx(() => ElevatedButton(
+    return Obx(() => FilledButton(
           onPressed:
               controller.isLoading.value ? null : controller.resetPassword,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.primaryColor,
-            padding: EdgeInsets.symmetric(
-              vertical: isLargeTablet ? 24.0 : 16.h,
-              horizontal: isLargeTablet ? 32.0 : 24.w,
-            ),
-            shape: RoundedRectangleBorder(
-                borderRadius:
-                    BorderRadius.circular(isLargeTablet ? 12.0 : 8.r)),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(52),
           ),
-          child: Container(
-            width: double.infinity,
-            alignment: Alignment.center,
-            child: controller.isLoading.value
-                ? SizedBox(
-                    width: isLargeTablet ? 28.0 : 24.sp,
-                    height: isLargeTablet ? 28.0 : 24.sp,
-                    child: const CircularProgressIndicator(color: Colors.white),
-                  )
-                : Text(
-                    AppLocalizations.of(context)!.forgotPasswordReset,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: isLargeTablet ? 22.0 : 18.sp,
-                    ),
+          child: controller.isLoading.value
+              ? SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                        Theme.of(context).colorScheme.onPrimary),
                   ),
-          ),
+                )
+              : Text(AppLocalizations.of(context)!.forgotPasswordReset),
         ));
   }
 
   Widget _buildBackButton(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isLargeTablet = screenWidth >= 1200;
-
-    return TextButton(
-      onPressed: () => Get.back(),
-      style: TextButton.styleFrom(
-        padding: EdgeInsets.symmetric(
-          vertical: isLargeTablet ? 16.0 : 12.h,
-          horizontal: isLargeTablet ? 24.0 : 16.w,
-        ),
-      ),
-      child: Text(
-        AppLocalizations.of(context)!.forgotPasswordBackToLogin,
-        style: TextStyle(
-          color: Colors.white70,
-          fontSize: isLargeTablet ? 18.0 : 16.sp,
-          decoration: TextDecoration.underline,
-        ),
+    return Center(
+      child: TextButton(
+        onPressed: () => Get.back(),
+        child: Text(AppLocalizations.of(context)!.forgotPasswordBackToLogin),
       ),
     );
   }

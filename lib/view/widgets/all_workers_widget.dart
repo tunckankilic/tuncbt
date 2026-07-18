@@ -254,7 +254,7 @@ class AllWorkersWidget extends StatelessWidget {
           ),
         ),
         IconButton(
-          icon: Icon(
+          icon: FaIcon(
             FontAwesomeIcons.whatsapp,
             size: isLargeTablet ? 32.0 : 24.sp,
             color: AppTheme.successColor,
