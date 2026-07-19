@@ -2,9 +2,12 @@ import 'package:tuncbt/core/config/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:jiffy/jiffy.dart';
+import 'package:tuncbt/l10n/app_localizations.dart';
 import 'package:tuncbt/view/screens/screens.dart';
 import 'package:tuncbt/view/screens/users/users_controller.dart';
 
+/// Member list per DESIGN_SPEC §4 member tile: r20, min-h 68, avatar 44,
+/// quick-action chat circle.
 class UsersListView extends GetView<UserController> {
   const UsersListView({super.key});
 
@@ -12,93 +15,146 @@ class UsersListView extends GetView<UserController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Kullanıcılar'),
+        title: Text(AppLocalizations.of(context)!.teamMembers),
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final isLargeTablet = constraints.maxWidth >= 1200;
-          final horizontalPadding =
-              isLargeTablet ? constraints.maxWidth * 0.2 : 16.0;
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Obx(
+            () => ListView.separated(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              itemCount: controller.users.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final user = controller.users[index];
+                return _MemberTile(user: user);
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
-          return Center(
-            child: Container(
-              constraints: BoxConstraints(
-                maxWidth: isLargeTablet ? 800.0 : double.infinity,
-              ),
-              child: Obx(
-                () => ListView.builder(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: horizontalPadding,
-                    vertical: isLargeTablet ? 24.0 : 16.0,
-                  ),
-                  itemCount: controller.users.length,
-                  itemBuilder: (context, index) {
-                    final user = controller.users[index];
-                    return Card(
-                      elevation: 2,
-                      margin: EdgeInsets.symmetric(
-                        horizontal: isLargeTablet ? 16.0 : 8.0,
-                        vertical: isLargeTablet ? 8.0 : 4.0,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(isLargeTablet ? 16.0 : 12.0),
-                      ),
-                      child: ListTile(
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: isLargeTablet ? 24.0 : 16.0,
-                          vertical: isLargeTablet ? 16.0 : 8.0,
-                        ),
-                        leading: CircleAvatar(
-                          backgroundImage: NetworkImage(user.imageUrl),
-                          radius: isLargeTablet ? 35.0 : 25.0,
-                        ),
-                        title: Text(
-                          user.name,
-                          style: TextStyle(
-                            fontSize: isLargeTablet ? 20.0 : 16.0,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              user.position,
-                              style: TextStyle(
-                                fontSize: isLargeTablet ? 16.0 : 14.0,
-                              ),
-                            ),
-                            Text(
-                              'Katılma: ${Jiffy.parse(user.createdAt.toString()).fromNow()}',
-                              style: TextStyle(
-                                fontSize: isLargeTablet ? 14.0 : 12.0,
-                                color: AppTheme.lightTextColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                        trailing: IconButton(
-                          icon: Icon(
-                            Icons.message,
-                            size: isLargeTablet ? 32.0 : 24.0,
-                          ),
-                          onPressed: () {
-                            Get.toNamed('/chat', arguments: user);
-                          },
-                          padding: EdgeInsets.all(isLargeTablet ? 12.0 : 8.0),
-                        ),
-                        onTap: () {
-                          Get.toNamed(ProfileScreen.routeName, arguments: user);
-                        },
-                      ),
-                    );
-                  },
+class _MemberTile extends StatelessWidget {
+  final dynamic user;
+
+  const _MemberTile({required this.user});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final cardColor =
+        theme.cardTheme.color ?? scheme.surfaceContainerLowest;
+
+    return Material(
+      color: cardColor,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: () {
+          Get.toNamed(ProfileScreen.routeName, arguments: user);
+        },
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 68),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              _avatar(context),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      user.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      user.position,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    Text(
+                      'Katılma: ${Jiffy.parse(user.createdAt.toString()).fromNow()}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
                 ),
               ),
-            ),
-          );
-        },
+              const SizedBox(width: 8),
+              Tooltip(
+                message: AppLocalizations.of(context)!.startChat,
+                child: InkWell(
+                  onTap: () {
+                    Get.toNamed('/chat', arguments: user);
+                  },
+                  customBorder: const CircleBorder(),
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Center(
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: scheme.primaryContainer,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(Icons.forum,
+                            size: 17, color: scheme.onPrimaryContainer),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _avatar(BuildContext context) {
+    final tunc = TuncColors.of(context);
+    final colors = tunc.categoryColors;
+    final String id = user.id ?? '';
+    final String name = user.name ?? '';
+    final String imageUrl = user.imageUrl ?? '';
+    final fallbackBg = colors[id.hashCode.abs() % colors.length];
+
+    Widget initialAvatar() => Container(
+          color: fallbackBg,
+          alignment: Alignment.center,
+          child: Text(
+            name.isNotEmpty ? name[0].toUpperCase() : '?',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: const Color(0xFFFDFDFD),
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+        );
+
+    return SizedBox(
+      width: 44,
+      height: 44,
+      child: ClipOval(
+        child: imageUrl.isNotEmpty
+            ? Image.network(
+                imageUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => initialAvatar(),
+              )
+            : initialAvatar(),
       ),
     );
   }

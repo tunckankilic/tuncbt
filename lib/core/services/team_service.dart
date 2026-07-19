@@ -89,6 +89,7 @@ class TeamService extends GetxService {
       final referralCode = await referralService.generateUniqueCode(
         teamId: teamId,
         userId: user.uid,
+        teamName: sanitizedName,
       );
 
       // Takımı referral kodu ile güncelle

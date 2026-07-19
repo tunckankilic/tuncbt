@@ -3,9 +3,20 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:tuncbt/view/screens/auth/auth_controller.dart';
 
-class PasswordRenew extends GetView<AuthController> {
+class PasswordRenew extends StatefulWidget {
   static const routeName = "/password";
   const PasswordRenew({super.key});
+
+  @override
+  State<PasswordRenew> createState() => _PasswordRenewState();
+}
+
+class _PasswordRenewState extends State<PasswordRenew> {
+  // Screen-local key: controller-held GlobalKeys crash with
+  // "Duplicate GlobalKey" when two auth screens share the stack.
+  final _formKey = GlobalKey<FormState>();
+
+  AuthController get controller => Get.find<AuthController>();
 
   @override
   Widget build(BuildContext context) {
@@ -22,26 +33,31 @@ class PasswordRenew extends GetView<AuthController> {
             padding: EdgeInsets.symmetric(
               horizontal: size.width >= 1200 ? size.width * 0.2 : 20.r,
             ),
-            child: ListView(
-              children: [
-                SizedBox(height: size.width >= 1200 ? 60.0 : 32.h),
-                Text(
-                  'Password Reset',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                SizedBox(height: size.width >= 1200 ? 60.0 : 40.h),
-                Form(
-                    key: controller.emailKey,
-                    child: _buildEmailField(context)),
-                SizedBox(height: size.width >= 1200 ? 24.0 : 16.h),
-                FilledButton(
-                  onPressed: () => controller.resetPassword(),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
+            child: Form(
+              key: _formKey,
+              child: ListView(
+                children: [
+                  SizedBox(height: size.width >= 1200 ? 60.0 : 32.h),
+                  Text(
+                    'Password Reset',
+                    style: Theme.of(context).textTheme.headlineMedium,
                   ),
-                  child: const Text('Reset Password'),
-                ),
-              ],
+                  SizedBox(height: size.width >= 1200 ? 60.0 : 40.h),
+                  _buildEmailField(context),
+                  SizedBox(height: size.width >= 1200 ? 24.0 : 16.h),
+                  FilledButton(
+                    onPressed: () {
+                      if (_formKey.currentState!.validate()) {
+                        controller.resetPassword();
+                      }
+                    },
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                    child: const Text('Reset Password'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

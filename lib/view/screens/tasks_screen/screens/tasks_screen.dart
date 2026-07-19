@@ -1,18 +1,17 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tuncbt/core/config/constants.dart';
 import 'package:tuncbt/l10n/app_localizations.dart';
 import 'package:tuncbt/core/services/team_controller.dart';
-import 'package:tuncbt/view/screens/screens.dart';
 import 'package:tuncbt/view/screens/tasks_screen/tasks_screen_controller.dart';
 import 'package:tuncbt/view/widgets/drawer_widget.dart';
 import 'package:tuncbt/view/widgets/loading_screen.dart';
-import 'package:tuncbt/view/widgets/modern_card_widget.dart';
-import 'package:tuncbt/view/widgets/glassmorphic_button.dart';
 import 'package:tuncbt/view/widgets/task_widget.dart';
 import 'package:tuncbt/view/screens/inner_screens/screens/upload_task.dart';
 
+/// Task feed per DESIGN_SPEC §6: flat h64 app bar with team subtitle,
+/// horizontally scrolling filter chips, task cards, extended bronze FAB.
 class TasksScreen extends StatefulWidget {
   static const routeName = "/tasks";
 
@@ -61,8 +60,6 @@ class _TasksScreenState extends State<TasksScreen> {
   @override
   Widget build(BuildContext context) {
     final teamController = Get.find<TeamController>();
-    debugPrint(
-        'TasksScreen build: TeamController durumu - initialized: ${teamController.isInitialized}, error: ${teamController.error}');
 
     if (_isInitializing || teamController.isLoading) {
       return LoadingScreen(
@@ -76,328 +73,225 @@ class _TasksScreenState extends State<TasksScreen> {
 
     return Scaffold(
       drawer: DrawerWidget(),
-      extendBodyBehindAppBar: true,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        constraints: const BoxConstraints.expand(),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: Constants.backgroundGradient,
+      appBar: _buildAppBar(context, teamController),
+      body: Column(
+        children: [
+          _buildFilterChips(context),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () async {
+                await teamController.initializeTeamData();
+              },
+              child: _buildTasksList(context, teamController),
+            ),
           ),
-        ),
-        child: RefreshIndicator(
-          onRefresh: () async {
-            await teamController.initializeTeamData();
-          },
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              _buildSliverAppBar(context, teamController),
-              _buildStatsSection(context),
-              _buildTasksList(context),
-            ],
-          ),
-        ),
+        ],
       ),
       floatingActionButton: _buildFloatingActionButton(teamController),
     );
   }
 
+  PreferredSizeWidget _buildAppBar(
+      BuildContext context, TeamController teamController) {
+    final theme = Theme.of(context);
+    return AppBar(
+      centerTitle: false,
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(AppLocalizations.of(context)!.tasks),
+          Obx(() {
+            final teamName = teamController.currentTeam?.teamName ?? '';
+            final count = teamController.teamMembers.length;
+            final subtitle = teamName.isEmpty
+                ? AppLocalizations.of(context)!.teamMemberCount(count)
+                : '$teamName · ${AppLocalizations.of(context)!.teamMemberCount(count)}';
+            return Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterChips(BuildContext context) {
+    final categories = Constants.taskCategoryList;
+
+    return SizedBox(
+      height: 52,
+      child: Obx(() {
+        final current = controller.currentFilter.value;
+        return ListView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          children: [
+            _filterChip(
+              context,
+              label: 'All',
+              selected: current.isEmpty,
+              onTap: () => controller.filterByCategory('All'),
+            ),
+            for (final category in categories) ...[
+              const SizedBox(width: 8),
+              _filterChip(
+                context,
+                label: category,
+                selected: current == category,
+                category: category,
+                onTap: () => controller.filterByCategory(category),
+              ),
+            ],
+          ],
+        );
+      }),
+    );
+  }
+
+  /// §4 chips: "All" selected = primary fill; category selected = 18% tint +
+  /// category-colored label + border; unselected = outlined.
+  Widget _filterChip(
+    BuildContext context, {
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+    String? category,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    final tunc = TuncColors.of(context);
+
+    Color fill = Colors.transparent;
+    Color labelColor = scheme.onSurfaceVariant;
+    Color borderColor = scheme.outlineVariant;
+
+    if (selected) {
+      if (category == null) {
+        fill = scheme.primary;
+        labelColor = scheme.onPrimary;
+        borderColor = Colors.transparent;
+      } else {
+        final catColor = tunc.categoryColor(category);
+        fill = Color.alphaBlend(
+            catColor.withValues(alpha: .18), scheme.surface);
+        labelColor = catColor;
+        borderColor = catColor;
+      }
+    }
+
+    return Material(
+      color: fill,
+      shape: StadiumBorder(side: BorderSide(color: borderColor)),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const StadiumBorder(),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Center(
+            child: Text(
+              label,
+              style: Theme.of(context)
+                  .textTheme
+                  .labelMedium
+                  ?.copyWith(color: labelColor),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildNoTeamScreen() {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.group_off,
-              size: 64.sp,
-              color: AppTheme.lightTextColor,
-            ),
-            SizedBox(height: 16.h),
-            Text(
-              AppLocalizations.of(context)!.noTeamYet,
-              style: TextStyle(
-                fontSize: 20.sp,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 8.h),
-            Text(
-              AppLocalizations.of(context)!.tasksRequireTeam,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16.sp,
-                color: AppTheme.lightTextColor,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSliverAppBar(
-      BuildContext context, TeamController teamController) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final expandedHeight = screenWidth >= 1200 ? 300.0 : 200.h;
-
-    return SliverAppBar(
-      expandedHeight: expandedHeight,
-      floating: false,
-      pinned: true,
-      flexibleSpace: FlexibleSpaceBar(
-        title: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Obx(() => Text(
-                  teamController.currentTeam?.teamName ??
-                      AppLocalizations.of(context)!.teamTasks,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
-                )),
-            Obx(() => Text(
-                  AppLocalizations.of(context)!
-                      .teamMemberCount(teamController.teamMembers.length),
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 14.sp,
-                  ),
-                )),
-          ],
-        ),
-        background: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
-            ),
-          ),
-          child: Center(
-            child: Icon(
-              Icons.task_alt,
-              size: 80.sp,
-              color: Colors.white.withValues(alpha: 0.7),
-            ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 40),
+          child: _EmptyState(
+            icon: Icons.group_off_outlined,
+            title: l10n.noTeamYet,
+            body: l10n.tasksRequireTeam,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildStatsSection(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isLargeTablet = screenWidth >= 1200;
-    final padding = isLargeTablet ? 24.0 : 16.sp;
-    final fontSize = isLargeTablet ? 22.0 : 18.sp;
-
-    return SliverToBoxAdapter(
-      child: Obx(() => Container(
-            width: double.infinity,
-            constraints: BoxConstraints(
-              maxWidth: screenWidth,
-              minWidth: screenWidth,
-            ),
-            child: Padding(
-              padding: EdgeInsets.all(padding),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppLocalizations.of(context)!.quickActions,
-                    style: TextStyle(
-                      fontSize: fontSize,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                  SizedBox(height: isLargeTablet ? 24.0 : 16.h),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ModernStatsCard(
-                          title: AppLocalizations.of(context)!.totalTasks,
-                          value: controller.tasks.length.toString(),
-                          icon: Icons.assignment,
-                          color: AppTheme.primaryColor,
-                        ),
-                      ),
-                      SizedBox(width: isLargeTablet ? 24.0 : 16.w),
-                      Expanded(
-                        child: ModernStatsCard(
-                          title: AppLocalizations.of(context)!.completedTasks,
-                          value: controller.tasks
-                              .where((task) => task['isDone'] ?? false)
-                              .length
-                              .toString(),
-                          icon: Icons.check_circle,
-                          color: AppTheme.successColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: isLargeTablet ? 24.0 : 16.h),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ModernStatsCard(
-                          title: AppLocalizations.of(context)!.pendingTasks,
-                          value: controller.tasks
-                              .where((task) => !(task['isDone'] ?? false))
-                              .length
-                              .toString(),
-                          icon: Icons.pending_actions,
-                          color: AppTheme.warningColor,
-                        ),
-                      ),
-                      SizedBox(width: isLargeTablet ? 24.0 : 16.w),
-                      const Expanded(child: SizedBox()),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          )),
-    );
-  }
-
-  Widget _buildTasksList(BuildContext context) {
+  Widget _buildTasksList(BuildContext context, TeamController teamController) {
     return Obx(() {
       if (controller.isLoading.value) {
-        return const SliverFillRemaining(
-          child: Center(child: CircularProgressIndicator()),
-        );
+        return const Center(child: CircularProgressIndicator());
       }
 
-      if (controller.tasks.isEmpty) {
-        return SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.assignment_outlined,
-                    size: 64.sp,
-                    color: AppTheme.lightTextColor,
+      final tasks = controller.getFilteredTasks();
+      final l10n = AppLocalizations.of(context)!;
+
+      if (tasks.isEmpty) {
+        final canAdd = teamController.isAdmin || teamController.isManager;
+        return LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 40, vertical: 32),
+                  child: _EmptyState(
+                    icon: Icons.task_alt,
+                    title: l10n.noTasks,
+                    body: l10n.addTaskHint,
+                    action: canAdd
+                        ? FilledButton.icon(
+                            onPressed: () =>
+                                Get.toNamed(UploadTaskScreen.routeName),
+                            icon: const Icon(Icons.add),
+                            label: Text(l10n.newTask),
+                          )
+                        : null,
                   ),
-                  SizedBox(height: 16.h),
-                  Text(
-                    AppLocalizations.of(context)!.noTasks,
-                    style: TextStyle(
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  Text(
-                    AppLocalizations.of(context)!.addTaskHint,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      color: AppTheme.lightTextColor,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
         );
       }
 
-      final tasks = controller.tasks.toList();
-      final screenWidth = MediaQuery.of(context).size.width;
-
-      debugPrint('Tasks Screen Width: $screenWidth');
-
-      // Tablet algılama ve responsive grid
-      if (screenWidth >= 600) {
-        // Tablet için grid layout - 13 inch için optimize
-        int crossAxisCount;
-        double childAspectRatio;
-        double padding;
-
-        if (screenWidth >= 1200) {
-          // 13 inch+ tablet için
-          crossAxisCount = 4;
-          childAspectRatio = 1.3;
-          padding = 24.0;
-        } else if (screenWidth >= 900) {
-          // Büyük tablet için
-          crossAxisCount = 3;
-          childAspectRatio = 1.2;
-          padding = 20.0;
-        } else {
-          // Küçük tablet için
-          crossAxisCount = 2;
-          childAspectRatio = 1.0;
-          padding = 16.0;
-        }
-
-        return SliverPadding(
-          padding: EdgeInsets.all(padding),
-          sliver: SliverGrid(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: crossAxisCount,
-              mainAxisSpacing: padding,
-              crossAxisSpacing: padding,
-              childAspectRatio: childAspectRatio,
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                if (index >= tasks.length) return null;
-                final task = tasks[index];
-                return TaskWidget(
-                  key: ValueKey(task['taskId']),
-                  taskTitle: task['taskTitle'] ??
-                      AppLocalizations.of(context)!.noTitle,
-                  taskDescription: task['taskDescription'] ??
-                      AppLocalizations.of(context)!.noDescription,
-                  taskId: task['taskId'],
-                  uploadedBy: task['uploadedBy'] ?? '',
-                  isDone: task['isDone'] ?? false,
-                  teamId: Get.find<TeamController>().teamId ?? '',
-                );
-              },
-              childCount: tasks.length,
-            ),
-          ),
-        );
-      } else {
-        // Telefon için liste layout
-        return SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              if (index >= tasks.length) {
-                return SizedBox(height: 80.h);
-              }
+      final teamId = teamController.teamId ?? '';
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView.separated(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+            itemCount: tasks.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 12),
+            itemBuilder: (context, index) {
               final task = tasks[index];
               return TaskWidget(
                 key: ValueKey(task['taskId']),
-                taskTitle:
-                    task['taskTitle'] ?? AppLocalizations.of(context)!.noTitle,
-                taskDescription: task['taskDescription'] ??
-                    AppLocalizations.of(context)!.noDescription,
+                taskTitle: task['taskTitle'] ?? l10n.noTitle,
+                taskDescription: task['taskDescription'] ?? l10n.noDescription,
                 taskId: task['taskId'],
                 uploadedBy: task['uploadedBy'] ?? '',
                 isDone: task['isDone'] ?? false,
-                teamId: Get.find<TeamController>().teamId ?? '',
+                teamId: teamId,
+                taskCategory: task['taskCategory'] ?? '',
+                deadline:
+                    (task['deadlineDateTimeStamp'] as Timestamp?)?.toDate(),
+                commentCount: (task['taskComments'] as List?)?.length ?? 0,
               );
             },
-            childCount: tasks.length + 1,
           ),
-        );
-      }
+        ),
+      );
     });
   }
 
@@ -407,22 +301,64 @@ class _TasksScreenState extends State<TasksScreen> {
         return const SizedBox.shrink();
       }
 
-      final screenWidth = MediaQuery.of(context).size.width;
-      final isLargeTablet = screenWidth >= 1200;
-
-      return ModernGlassButton(
-        text: '',
+      return FloatingActionButton.extended(
         onPressed: () {
           Get.toNamed(UploadTaskScreen.routeName);
         },
-        icon: Icon(
-          Icons.add,
-          color: Colors.white,
-          size: isLargeTablet ? 32.0 : 24.sp,
-        ),
+        icon: const Icon(Icons.add),
+        label: Text(AppLocalizations.of(context)!.newTask),
       );
     });
   }
+}
 
-  //DD47E7E6
+/// §4 empty state: 64px r24 primaryContainer icon tile + title + body + action.
+class _EmptyState extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String body;
+  final Widget? action;
+
+  const _EmptyState({
+    required this.icon,
+    required this.title,
+    required this.body,
+    this.action,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primaryContainer,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Icon(icon,
+              size: 32, color: theme.colorScheme.onPrimaryContainer),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleMedium,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          body,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall,
+        ),
+        if (action != null) ...[
+          const SizedBox(height: 24),
+          action!,
+        ],
+      ],
+    );
+  }
 }

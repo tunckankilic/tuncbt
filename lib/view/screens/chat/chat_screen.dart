@@ -21,6 +21,7 @@ class ChatScreen extends GetView<ChatController> {
     // Initialize controller with receiver data
     final chatController = Get.put(ChatController());
     chatController.initializeReceiver(receiver);
+    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -31,13 +32,29 @@ class ChatScreen extends GetView<ChatController> {
             // Wrap only the online status in Obx
             Obx(() => Text(
                   chatController.isReceiverOnline.value ? 'Online' : 'Offline',
-                  style: const TextStyle(fontSize: 12, color: Colors.white),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 )),
           ],
         ),
         actions: [
-          CircleAvatar(
-            backgroundImage: NetworkImage(receiver.imageUrl),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: receiver.imageUrl.isEmpty
+                ? CircleAvatar(
+                    backgroundColor: scheme.primaryContainer,
+                    child: Text(
+                      receiver.name.isNotEmpty
+                          ? receiver.name[0].toUpperCase()
+                          : '?',
+                      style: TextStyle(color: scheme.onPrimaryContainer),
+                    ),
+                  )
+                : CircleAvatar(
+                    backgroundImage: NetworkImage(receiver.imageUrl),
+                  ),
           ),
         ],
       ),

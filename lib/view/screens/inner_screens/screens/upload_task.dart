@@ -14,6 +14,10 @@ class UploadTaskScreen extends GetView<InnerScreenController> {
   final PushNotificationSystems _notificationSystems =
       Get.find<PushNotificationSystems>();
 
+  // Screen-local key: controller-held GlobalKeys crash with
+  // "Duplicate GlobalKey" if the screen ever appears twice in the stack.
+  final _formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -72,7 +76,7 @@ class UploadTaskScreen extends GetView<InnerScreenController> {
                             padding:
                                 EdgeInsets.all(isLargeTablet ? 32.0 : 16.w),
                             child: Form(
-                              key: controller.formKey,
+                              key: _formKey,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -364,7 +368,7 @@ class UploadTaskScreen extends GetView<InnerScreenController> {
   }
 
   void _uploadTaskAndNotify() async {
-    if (controller.formKey.currentState!.validate()) {
+    if (_formKey.currentState!.validate()) {
       try {
         await controller.uploadTask();
         await _createTaskAddedNotification();

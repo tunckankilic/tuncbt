@@ -1,6 +1,5 @@
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:tuncbt/core/models/user_model.dart';
 import 'package:tuncbt/view/screens/chat/chat_screen.dart';
@@ -11,6 +10,8 @@ import 'package:tuncbt/view/screens/inner_screens/screens/profile.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:tuncbt/l10n/app_localizations.dart';
 
+/// Member tile per DESIGN_SPEC §4: r20, min-h 68, avatar 44, role badge
+/// (Admin = tertiaryContainer pill, Member = outlined) + quick-action circles.
 class AllWorkersWidget extends StatelessWidget {
   final String userID;
   final String userName;
@@ -36,12 +37,9 @@ class AllWorkersWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: isLargeTablet ? 16.0 : 10.w,
-        vertical: isLargeTablet ? 10.0 : 6.h,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
       child: OpenContainer(
-        transitionDuration: Duration(milliseconds: 500),
+        transitionDuration: const Duration(milliseconds: 350),
         openBuilder: (context, _) {
           final controller = Get.put(InnerScreenController());
           controller.loadUserData(userID);
@@ -51,33 +49,53 @@ class AllWorkersWidget extends StatelessWidget {
             userType: UserType.worker,
           );
         },
-        closedElevation: isLargeTablet ? 8.0 : 5.0,
-        closedShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(isLargeTablet ? 16.0 : 10.r),
-        ),
-        closedColor: Theme.of(context).cardColor,
+        closedElevation: 0,
+        closedShape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        closedColor: Theme.of(context).cardTheme.color ??
+            Theme.of(context).colorScheme.surfaceContainerLowest,
         closedBuilder: (context, openContainer) => InkWell(
           onTap: openContainer,
           child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: isLargeTablet ? 32.0 : 20.w,
-              vertical: isLargeTablet ? 24.0 : 15.h,
-            ),
+            constraints: const BoxConstraints(minHeight: 68),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
-                _buildLeadingAvatar(),
-                SizedBox(width: isLargeTablet ? 24.0 : 15.w),
+                _buildAvatar(context),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildTitle(),
-                      SizedBox(height: isLargeTablet ? 8.0 : 5.h),
-                      _buildSubtitle(),
+                      Text(
+                        userName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          _roleBadge(context),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              userEmail.isNotEmpty
+                                  ? userEmail
+                                  : positionInCompany,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
-                _buildTrailingButton(context),
+                const SizedBox(width: 8),
+                _buildQuickActions(context),
               ],
             ),
           ),
@@ -86,202 +104,140 @@ class AllWorkersWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildLeadingAvatar() {
-    return Stack(
-      children: [
-        Hero(
-          tag: 'avatar_$userID',
-          child: Container(
-            width: isLargeTablet ? 72.0 : 50.w,
-            height: isLargeTablet ? 72.0 : 50.w,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: _getRoleColor(),
-                width: isLargeTablet ? 3.0 : 2.w,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  blurRadius: isLargeTablet ? 12.0 : 8.0,
-                  offset: Offset(0, isLargeTablet ? 4.0 : 3.0),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(isLargeTablet ? 36.0 : 25.r),
-              child: Image.network(
-                userImageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Icon(
-                  Icons.person,
-                  size: isLargeTablet ? 42.0 : 30.sp,
-                  color: Theme.of(Get.context!).primaryColor,
-                ),
-              ),
-            ),
-          ),
+  Widget _buildAvatar(BuildContext context) {
+    final tunc = TuncColors.of(context);
+    final colors = tunc.categoryColors;
+    final fallbackBg = colors[userID.hashCode.abs() % colors.length];
+
+    return Hero(
+      tag: 'avatar_$userID',
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: ClipOval(
+          child: userImageUrl.isNotEmpty
+              ? Image.network(
+                  userImageUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) =>
+                      _initialAvatar(context, fallbackBg),
+                )
+              : _initialAvatar(context, fallbackBg),
         ),
-        Positioned(
-          right: 0,
-          bottom: 0,
-          child: Container(
-            padding: EdgeInsets.all(isLargeTablet ? 6.0 : 4.r),
-            decoration: BoxDecoration(
-              color: _getRoleColor(),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: Colors.white,
-                width: isLargeTablet ? 2.0 : 1.5.w,
-              ),
-            ),
-            child: Icon(
-              _getRoleIcon(),
-              size: isLargeTablet ? 14.0 : 10.sp,
-              color: Colors.white,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
-  Color _getRoleColor() {
-    switch (teamRole.toLowerCase()) {
-      case 'admin':
-        return AppTheme.teamAdminColor;
-      case 'manager':
-        return AppTheme.warningColor;
-      case 'member':
-        return AppTheme.teamMemberColor;
-      default:
-        return Theme.of(Get.context!).colorScheme.secondary;
-    }
-  }
-
-  IconData _getRoleIcon() {
-    switch (teamRole.toLowerCase()) {
-      case 'admin':
-        return Icons.admin_panel_settings;
-      case 'manager':
-        return Icons.manage_accounts;
-      case 'member':
-        return Icons.person;
-      default:
-        return Icons.person_outline;
-    }
-  }
-
-  Widget _buildTitle() {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            userName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: isLargeTablet ? 20.0 : 16.sp,
-              color: AppTheme.primaryColor,
+  Widget _initialAvatar(BuildContext context, Color bg) {
+    final initial = userName.isNotEmpty ? userName[0].toUpperCase() : '?';
+    return Container(
+      color: bg,
+      alignment: Alignment.center,
+      child: Text(
+        initial,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: const Color(0xFFFDFDFD),
+              fontWeight: FontWeight.w700,
             ),
-          ),
-        ),
-        Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: isLargeTablet ? 12.0 : 8.w,
-            vertical: isLargeTablet ? 4.0 : 2.h,
-          ),
-          decoration: BoxDecoration(
-            color: _getRoleColor().withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(isLargeTablet ? 16.0 : 12.r),
-          ),
-          child: Text(
-            teamRole.capitalize!,
-            style: TextStyle(
-              fontSize: isLargeTablet ? 14.0 : 12.sp,
-              color: _getRoleColor(),
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
-  Widget _buildSubtitle() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          positionInCompany,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: isLargeTablet ? 16.0 : 14.sp,
-            color: AppTheme.secondaryColor,
-          ),
-        ),
-        SizedBox(height: isLargeTablet ? 4.0 : 2.h),
-        Text(
-          phoneNumber,
-          style: TextStyle(
-            fontSize: isLargeTablet ? 14.0 : 12.sp,
-            color: AppTheme.lightTextColor,
-          ),
-        ),
-      ],
+  /// Admin = tertiaryContainer pill + shield (the bronze moment);
+  /// everyone else = outlined pill.
+  Widget _roleBadge(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isAdmin = teamRole.toLowerCase() == 'admin';
+    final labelStyle = Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: isAdmin ? scheme.onTertiaryContainer : scheme.onSurfaceVariant,
+        );
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: isAdmin ? scheme.tertiaryContainer : Colors.transparent,
+        borderRadius: BorderRadius.circular(999),
+        border:
+            isAdmin ? null : Border.all(color: scheme.outlineVariant),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isAdmin) ...[
+            Icon(Icons.shield, size: 11, color: scheme.onTertiaryContainer),
+            const SizedBox(width: 3),
+          ],
+          Text(teamRole.capitalize ?? teamRole, style: labelStyle),
+        ],
+      ),
     );
   }
 
-  Widget _buildTrailingButton(BuildContext context) {
+  /// §4 — quick actions: 36px circles inside 44px hit areas.
+  /// chat = primaryContainer/forum · WhatsApp = success 18% tint ·
+  /// mail = secondaryContainer/mail.
+  Widget _buildQuickActions(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final success = TuncColors.of(context).success;
     final l10n = AppLocalizations.of(context)!;
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          icon: Icon(
-            Icons.mail_outline,
-            size: isLargeTablet ? 32.0 : 24.sp,
-            color: AppTheme.accentColor,
-          ),
-          onPressed: () => _mailTo(context),
-          tooltip: l10n.sendEmail,
-          padding: EdgeInsets.all(isLargeTablet ? 12.0 : 8.0),
-          constraints: BoxConstraints(
-            minWidth: isLargeTablet ? 48.0 : 40.0,
-            minHeight: isLargeTablet ? 48.0 : 40.0,
-          ),
-        ),
-        IconButton(
-          icon: FaIcon(
-            FontAwesomeIcons.whatsapp,
-            size: isLargeTablet ? 32.0 : 24.sp,
-            color: AppTheme.successColor,
-          ),
-          onPressed: () => _openWhatsApp(context),
-          tooltip: l10n.sendWhatsApp,
-          padding: EdgeInsets.all(isLargeTablet ? 12.0 : 8.0),
-          constraints: BoxConstraints(
-            minWidth: isLargeTablet ? 48.0 : 40.0,
-            minHeight: isLargeTablet ? 48.0 : 40.0,
-          ),
-        ),
-        IconButton(
-          icon: Icon(
-            Icons.chat_bubble_outline,
-            size: isLargeTablet ? 32.0 : 24.sp,
-            color: AppTheme.accentColor,
-          ),
-          onPressed: () => _openChat(context),
+        _actionCircle(
+          context,
+          background: scheme.primaryContainer,
+          child:
+              Icon(Icons.forum, size: 17, color: scheme.onPrimaryContainer),
           tooltip: l10n.startChat,
-          padding: EdgeInsets.all(isLargeTablet ? 12.0 : 8.0),
-          constraints: BoxConstraints(
-            minWidth: isLargeTablet ? 48.0 : 40.0,
-            minHeight: isLargeTablet ? 48.0 : 40.0,
-          ),
+          onTap: () => _openChat(context),
+        ),
+        _actionCircle(
+          context,
+          background: Color.alphaBlend(
+              success.withValues(alpha: .18), scheme.surface),
+          child: FaIcon(FontAwesomeIcons.whatsapp, size: 17, color: success),
+          tooltip: l10n.sendWhatsApp,
+          onTap: () => _openWhatsApp(context),
+        ),
+        _actionCircle(
+          context,
+          background: scheme.secondaryContainer,
+          child:
+              Icon(Icons.mail, size: 17, color: scheme.onSecondaryContainer),
+          tooltip: l10n.sendEmail,
+          onTap: () => _mailTo(context),
         ),
       ],
+    );
+  }
+
+  Widget _actionCircle(
+    BuildContext context, {
+    required Color background,
+    required Widget child,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Center(
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration:
+                  BoxDecoration(color: background, shape: BoxShape.circle),
+              child: Center(child: child),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -323,7 +279,7 @@ class AllWorkersWidget extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.whatsAppError),
-            backgroundColor: AppTheme.errorColor,
+            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }
@@ -348,7 +304,7 @@ class AllWorkersWidget extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.emailError),
-            backgroundColor: AppTheme.errorColor,
+            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }

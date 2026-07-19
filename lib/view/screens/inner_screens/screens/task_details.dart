@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 import 'package:tuncbt/core/config/constants.dart';
 import 'package:tuncbt/l10n/app_localizations.dart';
 import 'package:tuncbt/view/screens/inner_screens/inner_screen_controller.dart';
 import 'package:tuncbt/view/widgets/comments_widget.dart';
 
+/// Task detail per DESIGN_SPEC §6: chips → headlineSmall title → segmented
+/// status pill → meta card → description → comments → pill input bar.
 class TaskDetailsScreen extends GetView<InnerScreenController> {
   static const routeName = "/task-details";
 
@@ -26,244 +28,355 @@ class TaskDetailsScreen extends GetView<InnerScreenController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final isLargeTablet = constraints.maxWidth >= 1200;
-          final horizontalPadding =
-              isLargeTablet ? constraints.maxWidth * 0.2 : 16.w;
-
-          return Obx(
-            () => controller.isLoading.value
-                ? const Center(child: CircularProgressIndicator())
-                : controller.errorMessage.value.isNotEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.error_outline,
-                              size: isLargeTablet ? 64.0 : 48.sp,
-                              color: AppTheme.errorColor,
-                            ),
-                            SizedBox(height: isLargeTablet ? 24.0 : 16.h),
-                            Text(
-                              controller.errorMessage.value,
-                              style: TextStyle(
-                                fontSize: isLargeTablet ? 24.0 : 18.sp,
-                                color: AppTheme.textColor,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      )
-                    : CustomScrollView(
-                        slivers: [
-                          _buildSliverAppBar(isLargeTablet),
-                          SliverToBoxAdapter(
-                            child: Center(
-                              child: Container(
-                                constraints: BoxConstraints(
-                                  maxWidth:
-                                      isLargeTablet ? 800.0 : double.infinity,
-                                ),
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: horizontalPadding,
-                                  vertical: isLargeTablet ? 32.0 : 16.w,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    _buildTaskInfo(context, isLargeTablet),
-                                    SizedBox(
-                                        height: isLargeTablet ? 32.0 : 20.h),
-                                    _buildDescriptionSection(
-                                        context, isLargeTablet),
-                                    SizedBox(
-                                        height: isLargeTablet ? 32.0 : 20.h),
-                                    _buildCommentSection(
-                                        context, isLargeTablet),
-                                    SizedBox(
-                                        height: isLargeTablet ? 32.0 : 20.h),
-                                    _buildCommentsList(isLargeTablet),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-          );
-        },
-      ),
+      appBar: AppBar(),
+      body: Obx(() {
+        if (controller.isLoading.value) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (controller.errorMessage.value.isNotEmpty) {
+          return _buildError(context);
+        }
+        return Column(
+          children: [
+            Expanded(child: _buildContent(context)),
+            _buildCommentBar(context),
+          ],
+        );
+      }),
     );
   }
 
-  Widget _buildSliverAppBar(bool isLargeTablet) {
-    return SliverAppBar(
-      expandedHeight: isLargeTablet ? 300.0 : 200.h,
-      floating: false,
-      pinned: true,
-      flexibleSpace: FlexibleSpaceBar(
-        title: Text(
-          controller.currentTask.value.title,
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: isLargeTablet ? 28.0 : 20.sp,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        background: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTaskInfo(BuildContext context, bool isLargeTablet) {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(isLargeTablet ? 16.0 : 10.r),
-      ),
+  Widget _buildError(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
       child: Padding(
-        padding: EdgeInsets.all(isLargeTablet ? 24.0 : 16.w),
+        padding: const EdgeInsets.symmetric(horizontal: 40),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _buildUploadedBySection(context, isLargeTablet),
-            _dividerWidget(isLargeTablet),
-            _buildDateSection(context, isLargeTablet),
-            _dividerWidget(isLargeTablet),
-            _buildDoneStateSection(context, isLargeTablet),
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: scheme.errorContainer,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Icon(Icons.error_outline,
+                  size: 32, color: scheme.onErrorContainer),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              controller.errorMessage.value,
+              style: Theme.of(context).textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildUploadedBySection(BuildContext context, bool isLargeTablet) {
-    return Row(
-      children: [
-        Text(AppLocalizations.of(context)!.uploadedBy,
-            style: _titleStyle(isLargeTablet)),
-        const Spacer(),
-        CircleAvatar(
-          radius: isLargeTablet ? 24.0 : 18.r,
-          backgroundImage: NetworkImage(controller
-                  .currentUser.value.imageUrl.isEmpty
-              ? 'https://cdn.pixabay.com/photo/2016/08/08/09/17/avatar-1577909_1280.png'
-              : controller.currentUser.value.imageUrl),
-        ),
-        SizedBox(width: isLargeTablet ? 8.0 : 5.r),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildContent(BuildContext context) {
+    final theme = Theme.of(context);
+    final task = controller.currentTask.value;
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
           children: [
-            Text(
-              controller.currentUser.value.name,
-              style: _textStyle(isLargeTablet),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (task.category.isNotEmpty) _categoryChip(context),
+                _dueChip(context),
+              ],
             ),
+            const SizedBox(height: 16),
+            Text(task.title, style: theme.textTheme.headlineSmall),
+            const SizedBox(height: 16),
+            _statusPill(context),
+            const SizedBox(height: 16),
+            _metaCard(context),
+            const SizedBox(height: 24),
             Text(
-              controller.currentUser.value.position,
-              style: _textStyle(isLargeTablet),
+              AppLocalizations.of(context)!.taskDescription,
+              style: theme.textTheme.titleSmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 8),
+            Text(task.description, style: theme.textTheme.bodyLarge),
+            const SizedBox(height: 24),
+            _commentsList(context),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _categoryChip(BuildContext context) {
+    final tunc = TuncColors.of(context);
+    final category = controller.currentTask.value.category;
+    final catColor = tunc.categoryColor(category);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: tunc.categoryChipFill(
+            category, Theme.of(context).colorScheme.surface),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: catColor, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            category,
+            style: Theme.of(context)
+                .textTheme
+                .labelMedium
+                ?.copyWith(color: catColor),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _dueChip(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final deadline = controller.currentTask.value.deadline;
+    final isOverdue =
+        deadline.isBefore(DateTime.now()) && !controller.currentTask.value.isDone;
+    final label = DateFormat.yMMMd(
+            Localizations.localeOf(context).toLanguageTag())
+        .format(deadline);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: isOverdue ? scheme.errorContainer : scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isOverdue ? Icons.event_busy : Icons.schedule,
+            size: 14,
+            color:
+                isOverdue ? scheme.onErrorContainer : scheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            '${l10n.deadlineDate} $label',
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: isOverdue
+                      ? scheme.onErrorContainer
+                      : scheme.onSurfaceVariant,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// §6 — segmented status pill: surfaceContainerHigh r999 p4 container;
+  /// selected segment fills primary (in progress) or success (done).
+  Widget _statusPill(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final success = TuncColors.of(context).success;
+
+    return Obx(() {
+      final isDone = controller.currentTask.value.isDone;
+      final canUpdate = controller.canUpdateTaskStatus.value;
+
+      return Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          children: [
+            _statusSegment(
+              context,
+              label: l10n.taskInProgress,
+              icon: Icons.timelapse,
+              selected: !isDone,
+              fill: scheme.primary,
+              onFill: scheme.onPrimary,
+              onTap: canUpdate && isDone
+                  ? () => controller.updateTaskStatus(taskID, false)
+                  : null,
+            ),
+            const SizedBox(width: 4),
+            _statusSegment(
+              context,
+              label: l10n.taskCompleted,
+              icon: Icons.check_circle,
+              selected: isDone,
+              fill: success,
+              onFill: scheme.brightness == Brightness.light
+                  ? Colors.white
+                  : const Color(0xFF0A0F0B),
+              onTap: canUpdate && !isDone
+                  ? () => controller.updateTaskStatus(taskID, true)
+                  : null,
             ),
           ],
         ),
-      ],
-    );
+      );
+    });
   }
 
-  Widget _buildDateSection(BuildContext context, bool isLargeTablet) {
-    return Column(
-      children: [
-        _buildInfoRow(
-          AppLocalizations.of(context)!.uploadedOn,
-          controller.currentTask.value.createdAt.toString().split(' ')[0],
-          isLargeTablet: isLargeTablet,
-        ),
-        SizedBox(height: isLargeTablet ? 12.0 : 8.h),
-        _buildInfoRow(
-          AppLocalizations.of(context)!.deadlineDate,
-          controller.currentTask.value.deadlineDate,
-          valueColor: AppTheme.errorColor,
-          isLargeTablet: isLargeTablet,
-        ),
-        SizedBox(height: isLargeTablet ? 16.0 : 10.h),
-        Text(
-          controller.currentTask.value.deadline.isAfter(DateTime.now())
-              ? AppLocalizations.of(context)!.deadlineNotFinished
-              : AppLocalizations.of(context)!.deadlinePassed,
-          style: TextStyle(
-            color: controller.currentTask.value.deadline.isAfter(DateTime.now())
-                ? AppTheme.successColor
-                : AppTheme.errorColor,
-            fontSize: isLargeTablet ? 18.0 : 14.sp,
-            fontWeight: FontWeight.w500,
+  Widget _statusSegment(
+    BuildContext context, {
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required Color fill,
+    required Color onFill,
+    VoidCallback? onTap,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    final fg = selected ? onFill : scheme.onSurfaceVariant;
+
+    return Expanded(
+      child: Material(
+        color: selected ? fill : Colors.transparent,
+        borderRadius: BorderRadius.circular(999),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(999),
+          child: Container(
+            height: 40,
+            alignment: Alignment.center,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 16, color: fg),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context)
+                        .textTheme
+                        .labelLarge
+                        ?.copyWith(color: fg),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ],
+      ),
     );
   }
 
-  Widget _buildInfoRow(String label, String value,
-      {Color? valueColor, required bool isLargeTablet}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: _titleStyle(isLargeTablet)),
-        Text(value,
-            style: _textStyle(isLargeTablet).copyWith(color: valueColor)),
-      ],
+  /// §6 — meta card: surfaceContainerLow r20 with uploader + date rows.
+  Widget _metaCard(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final task = controller.currentTask.value;
+    final uploader = controller.currentUser.value;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 18,
+                backgroundImage: NetworkImage(uploader.imageUrl.isEmpty
+                    ? 'https://cdn.pixabay.com/photo/2016/08/08/09/17/avatar-1577909_1280.png'
+                    : uploader.imageUrl),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      uploader.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    if (uploader.position.isNotEmpty)
+                      Text(
+                        uploader.position,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                  ],
+                ),
+              ),
+              Text(
+                l10n.uploadedBy,
+                style: theme.textTheme.labelSmall,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Icon(Icons.today, size: 16, color: scheme.onSurfaceVariant),
+              const SizedBox(width: 8),
+              Text(l10n.uploadedOn, style: theme.textTheme.bodySmall),
+              const Spacer(),
+              Text(
+                DateFormat.yMMMd(
+                        Localizations.localeOf(context).toLanguageTag())
+                    .format(task.createdAt),
+                style: theme.textTheme.bodyMedium,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildDoneStateSection(BuildContext context, bool isLargeTablet) {
+  Widget _commentsList(BuildContext context) {
     return Obx(() {
-      final canUpdateStatus = controller.canUpdateTaskStatus.value;
+      final comments = controller.currentTask.value.comments;
+      if (comments.isEmpty) return const SizedBox.shrink();
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(AppLocalizations.of(context)!.status,
-              style: _titleStyle(isLargeTablet)),
-          SizedBox(height: isLargeTablet ? 16.0 : 10.h),
-          if (canUpdateStatus)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildStatusButton(AppLocalizations.of(context)!.taskCompleted,
-                    true, isLargeTablet),
-                _buildStatusButton(AppLocalizations.of(context)!.taskInProgress,
-                    false, isLargeTablet),
-              ],
-            )
-          else
-            Container(
-              padding: EdgeInsets.all(isLargeTablet ? 16.0 : 8.r),
-              decoration: BoxDecoration(
-                color: controller.currentTask.value.isDone
-                    ? AppTheme.successColor.withValues(alpha: 0.1)
-                    : AppTheme.errorColor.withValues(alpha: 0.1),
-                borderRadius:
-                    BorderRadius.circular(isLargeTablet ? 16.0 : 10.r),
-              ),
-              child: Text(
-                controller.currentTask.value.isDone
-                    ? AppLocalizations.of(context)!.taskCompleted
-                    : AppLocalizations.of(context)!.taskInProgress,
-                style: TextStyle(
-                  color: controller.currentTask.value.isDone
-                      ? AppTheme.successColor
-                      : AppTheme.errorColor,
-                  fontSize: isLargeTablet ? 20.0 : 16.sp,
-                  fontWeight: FontWeight.bold,
-                ),
+          for (final comment in comments)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: CommentWidget(
+                commentId: comment.id,
+                commenterId: comment.userId,
+                commentBody: comment.body,
+                commenterImageUrl: comment.userImageUrl,
+                commenterName: comment.name,
+                commenterTeamRole: comment.teamRole,
+                commentTime: comment.time,
+                isLargeTablet: false,
               ),
             ),
         ],
@@ -271,231 +384,69 @@ class TaskDetailsScreen extends GetView<InnerScreenController> {
     });
   }
 
-  Widget _buildStatusButton(
-      String label, bool isDoneStatus, bool isLargeTablet) {
-    return ElevatedButton.icon(
-      onPressed: () => controller.updateTaskStatus(taskID, isDoneStatus),
-      icon: Icon(
-        controller.currentTask.value.isDone == isDoneStatus
-            ? Icons.check_circle
-            : Icons.circle_outlined,
-        color: Colors.white,
-        size: isLargeTablet ? 28.0 : 24.0,
-      ),
-      label: Text(
-        label,
-        style: TextStyle(
-          fontSize: isLargeTablet ? 16.0 : 14.0,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: isDoneStatus ? AppTheme.successColor : AppTheme.errorColor,
-        padding: EdgeInsets.symmetric(
-          horizontal: isLargeTablet ? 24.0 : 16.0,
-          vertical: isLargeTablet ? 16.0 : 12.0,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(isLargeTablet ? 24.0 : 20.r),
-        ),
-      ),
-    );
-  }
+  /// §6 — comment input: pill field + 46px primary send circle.
+  Widget _buildCommentBar(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
 
-  Widget _buildDescriptionSection(BuildContext context, bool isLargeTablet) {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(isLargeTablet ? 16.0 : 10.r),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(isLargeTablet ? 24.0 : 16.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              AppLocalizations.of(context)!.taskDescription,
-              style: _titleStyle(isLargeTablet),
-            ),
-            SizedBox(height: isLargeTablet ? 16.0 : 10.h),
-            Text(
-              controller.currentTask.value.description,
-              style: _textStyle(isLargeTablet),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCommentSection(BuildContext context, bool isLargeTablet) {
     return Obx(() {
-      if (!controller.canAddComment.value) {
-        return const SizedBox.shrink();
-      }
+      if (!controller.canAddComment.value) return const SizedBox.shrink();
 
-      return AnimatedSwitcher(
-        duration: const Duration(milliseconds: 500),
-        child: controller.isCommenting.value
-            ? _buildCommentInput(context, isLargeTablet)
-            : Center(
-                child: ElevatedButton.icon(
-                  onPressed: () => controller.isCommenting.value = true,
-                  icon: Icon(
-                    Icons.add_comment,
-                    size: isLargeTablet ? 28.0 : 24.0,
-                  ),
-                  label: Text(
-                    AppLocalizations.of(context)!.addComment,
-                    style: TextStyle(
-                      fontSize: isLargeTablet ? 16.0 : 14.0,
-                      fontWeight: FontWeight.w500,
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: controller.commentController,
+                  minLines: 1,
+                  maxLines: 4,
+                  maxLength: 200,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    hintText: AppLocalizations.of(context)!.writeYourComment,
+                    counterText: '',
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 18, vertical: 12),
+                    border: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(24)),
+                      borderSide: BorderSide.none,
                     ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.accentColor,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: isLargeTablet ? 24.0 : 16.0,
-                      vertical: isLargeTablet ? 16.0 : 12.0,
+                    enabledBorder: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(24)),
+                      borderSide: BorderSide.none,
                     ),
-                    shape: RoundedRectangleBorder(
+                    focusedBorder: OutlineInputBorder(
                       borderRadius:
-                          BorderRadius.circular(isLargeTablet ? 24.0 : 20.r),
+                          const BorderRadius.all(Radius.circular(24)),
+                      borderSide:
+                          BorderSide(color: scheme.primary, width: 1.5),
                     ),
                   ),
                 ),
               ),
-      );
-    });
-  }
-
-  Widget _buildCommentInput(BuildContext context, bool isLargeTablet) {
-    return Column(
-      children: [
-        TextField(
-          controller: controller.commentController,
-          style: TextStyle(
-            color: AppTheme.textColor,
-            fontSize: isLargeTablet ? 16.0 : 14.0,
+              const SizedBox(width: 8),
+              Material(
+                color: scheme.primary,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  onTap: () => controller.addComment(taskID),
+                  customBorder: const CircleBorder(),
+                  child: SizedBox(
+                    width: 46,
+                    height: 46,
+                    child: Icon(Icons.send_rounded,
+                        size: 20, color: scheme.onPrimary),
+                  ),
+                ),
+              ),
+            ],
           ),
-          maxLength: 200,
-          maxLines: 3,
-          decoration: InputDecoration(
-            fillColor: AppTheme.surfaceVariantColor,
-            filled: true,
-            hintText: AppLocalizations.of(context)!.writeYourComment,
-            hintStyle: TextStyle(
-              fontSize: isLargeTablet ? 16.0 : 14.0,
-            ),
-            contentPadding: EdgeInsets.all(isLargeTablet ? 16.0 : 12.0),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(isLargeTablet ? 16.0 : 10.r),
-            ),
-          ),
-        ),
-        SizedBox(height: isLargeTablet ? 16.0 : 10.h),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton(
-              onPressed: () => controller.isCommenting.value = false,
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isLargeTablet ? 20.0 : 16.0,
-                  vertical: isLargeTablet ? 12.0 : 8.0,
-                ),
-              ),
-              child: Text(
-                AppLocalizations.of(context)!.cancel,
-                style: TextStyle(
-                  fontSize: isLargeTablet ? 16.0 : 14.0,
-                ),
-              ),
-            ),
-            SizedBox(width: isLargeTablet ? 16.0 : 10.w),
-            ElevatedButton(
-              onPressed: () => controller.addComment(taskID),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.accentColor,
-                padding: EdgeInsets.symmetric(
-                  horizontal: isLargeTablet ? 24.0 : 16.0,
-                  vertical: isLargeTablet ? 16.0 : 12.0,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(isLargeTablet ? 16.0 : 10.r),
-                ),
-              ),
-              child: Text(
-                AppLocalizations.of(context)!.send,
-                style: TextStyle(
-                  fontSize: isLargeTablet ? 16.0 : 14.0,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCommentsList(bool isLargeTablet) {
-    return Obx(() {
-      debugPrint('Yorumlar listesi yeniden oluşturuluyor');
-      debugPrint('Mevcut yorumlar: ${controller.currentTask.value.comments}');
-      debugPrint('Yorum sayısı: ${controller.currentTask.value.comments.length}');
-
-      return ListView.separated(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.symmetric(
-          vertical: isLargeTablet ? 16.0 : 8.0,
-        ),
-        itemCount: controller.currentTask.value.comments.length,
-        itemBuilder: (context, index) {
-          final comment = controller.currentTask.value.comments[index];
-          debugPrint('Yorum oluşturuluyor - Index: $index, Body: ${comment.body}');
-
-          return Padding(
-            padding: EdgeInsets.symmetric(
-              vertical: isLargeTablet ? 8.0 : 4.0,
-            ),
-            child: CommentWidget(
-              commentId: comment.id,
-              commenterId: comment.userId,
-              commentBody: comment.body,
-              commenterImageUrl: comment.userImageUrl,
-              commenterName: comment.name,
-              commenterTeamRole: comment.teamRole,
-              commentTime: comment.time,
-              isLargeTablet: isLargeTablet,
-            ),
-          );
-        },
-        separatorBuilder: (context, index) => Divider(
-          height: isLargeTablet ? 32.0 : 24.0,
-          thickness: isLargeTablet ? 2.0 : 1.0,
         ),
       );
     });
   }
-
-  Widget _dividerWidget(bool isLargeTablet) {
-    return Divider(
-      height: isLargeTablet ? 32.0 : 20.h,
-      thickness: isLargeTablet ? 2.0 : 1.0,
-    );
-  }
-
-  TextStyle _textStyle(bool isLargeTablet) => TextStyle(
-        color: AppTheme.textColor,
-        fontSize: isLargeTablet ? 16.0 : 12.sp,
-      );
-
-  TextStyle _titleStyle(bool isLargeTablet) => TextStyle(
-        color: AppTheme.primaryColor,
-        fontWeight: FontWeight.bold,
-        fontSize: isLargeTablet ? 18.0 : 14.sp,
-      );
 }

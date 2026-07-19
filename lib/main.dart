@@ -24,8 +24,6 @@ import 'package:tuncbt/firebase_options.dart';
 import 'package:tuncbt/l10n/app_localizations.dart';
 import 'package:tuncbt/user_state.dart';
 
-const String LANGUAGE_CODE = 'languageCode';
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -48,26 +46,18 @@ void main() async {
   // SharedPreferences'i başlat
   final prefs = await SharedPreferences.getInstance();
 
-  // Kayıtlı dil kodunu al veya varsayılan olarak 'tr' kullan
-  String savedLanguage;
-  try {
-    savedLanguage = prefs.getString(LANGUAGE_CODE) ?? 'tr';
-    if (!['tr', 'en', 'de'].contains(savedLanguage)) {
-      savedLanguage = 'tr';
-      await prefs.setString(LANGUAGE_CODE, 'tr');
-    }
-  } catch (e) {
-    debugPrint('Error loading language: $e');
-    savedLanguage = 'tr';
-    await prefs.setString(LANGUAGE_CODE, 'tr');
-  }
+  // Dil, cihaz dilini takip eder; desteklenmiyorsa Türkçe'ye düşer.
+  final deviceLanguage =
+      WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+  final appLanguage =
+      ['tr', 'en', 'de'].contains(deviceLanguage) ? deviceLanguage : 'tr';
 
   // timeago dil desteği
   try {
     timeago.setLocaleMessages('tr', timeago.TrMessages());
     timeago.setLocaleMessages('en', timeago.EnMessages());
     timeago.setLocaleMessages('de', timeago.DeMessages());
-    timeago.setDefaultLocale(savedLanguage);
+    timeago.setDefaultLocale(appLanguage);
   } catch (e) {
     debugPrint('Error setting timeago locale: $e');
   }
@@ -100,35 +90,17 @@ void main() async {
   await pushNotificationSystems.init();
   Get.put(pushNotificationSystems);
 
-  runApp(MyApp(
-    initialLocale: savedLanguage,
-  ));
+  runApp(const MyApp());
 }
 
 class MyApp extends StatefulWidget {
-  final String initialLocale;
-
-  const MyApp({super.key, required this.initialLocale});
+  const MyApp({super.key});
 
   @override
   State<MyApp> createState() => MyAppState();
 }
 
 class MyAppState extends State<MyApp> {
-  static final GlobalKey<MyAppState> key = GlobalKey<MyAppState>();
-  Locale _locale = const Locale('tr');
-
-  @override
-  void initState() {
-    super.initState();
-    _locale = Locale(widget.initialLocale);
-  }
-
-  void changeLanguage(String languageCode) {
-    setState(() {
-      _locale = Locale(languageCode);
-    });
-  }
 
   // Responsive design için dinamik boyut hesaplama
   Size _getDesignSize(BuildContext context) {
@@ -181,7 +153,6 @@ class MyAppState extends State<MyApp> {
             }
             return child!;
           },
-          locale: _locale,
           localizationsDelegates: const [
             AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,

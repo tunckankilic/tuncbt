@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tuncbt/core/config/constants.dart';
 import 'package:tuncbt/l10n/app_localizations.dart';
 import 'package:tuncbt/view/screens/inner_screens/inner_screen_controller.dart';
@@ -23,6 +22,8 @@ class InfoItem {
   });
 }
 
+/// Profile per DESIGN_SPEC: flat app bar, r20 flat cards, pill buttons,
+/// r28 sheets, destructive actions in error.
 class ProfileScreen extends GetView<InnerScreenController> {
   static const routeName = "/profile";
   final String userId;
@@ -34,13 +35,10 @@ class ProfileScreen extends GetView<InnerScreenController> {
   @override
   Widget build(BuildContext context) {
     final teamController = Get.find<TeamController>();
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.profile),
-        backgroundColor: AppTheme.backgroundColor,
-        elevation: 0,
-      ),
+      appBar: AppBar(title: Text(l10n.profile)),
       drawer: DrawerWidget(),
       body: Obx(() {
         if (controller.isLoading.value) {
@@ -48,124 +46,84 @@ class ProfileScreen extends GetView<InnerScreenController> {
         }
 
         if (controller.errorMessage.value.isNotEmpty) {
-          return Center(
-            child: Text(
-              controller.errorMessage.value,
-              style: TextStyle(color: AppTheme.errorColor, fontSize: 16.sp),
-            ),
-          );
+          return _statusMessage(context, controller.errorMessage.value);
         }
 
         final user = controller.currentUser.value;
         if (user == UserModel.empty()) {
-          return Center(
-            child: Text(
-              AppLocalizations.of(context)!.userNotFound,
-              style: TextStyle(color: AppTheme.errorColor, fontSize: 16.sp),
-            ),
-          );
+          return _statusMessage(context, l10n.userNotFound);
         }
 
-        final screenWidth = MediaQuery.of(context).size.width;
-        final isLargeTablet = screenWidth >= 1200;
-        final horizontalPadding = isLargeTablet ? screenWidth * 0.2 : 16.w;
-
         return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: horizontalPadding,
-            vertical: isLargeTablet ? 32.0 : 16.w,
-          ),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           child: Center(
-            child: Container(
-              constraints: BoxConstraints(
-                maxWidth: isLargeTablet ? 800.0 : double.infinity,
-              ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _buildProfileHeader(user, isLargeTablet),
-                  SizedBox(height: isLargeTablet ? 40.0 : 24.h),
-                  // Edit Button (sadece kendi profilinde görünsün)
-                  if (userType == UserType.currentUser)
-                    Padding(
-                      padding:
-                          EdgeInsets.only(bottom: isLargeTablet ? 16.0 : 12.h),
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: ElevatedButton.icon(
-                          onPressed: () => _showEditProfileModal(
-                              context, user, isLargeTablet),
-                          icon: Icon(Icons.edit,
-                              size: isLargeTablet ? 20.0 : 18.sp),
-                          label: Text(
-                            'Profili Düzenle',
-                            style: TextStyle(
-                                fontSize: isLargeTablet ? 18.0 : 14.sp),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.primaryColor,
-                            foregroundColor: Colors.white,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: isLargeTablet ? 24.0 : 16.w,
-                              vertical: isLargeTablet ? 16.0 : 12.h,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  isLargeTablet ? 12.0 : 8.r),
-                            ),
-                          ),
-                        ),
+                  _buildProfileHeader(context, user),
+                  const SizedBox(height: 24),
+                  if (userType == UserType.currentUser) ...[
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: FilledButton.tonalIcon(
+                        onPressed: () => _showEditProfileModal(context, user),
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: const Text('Profili Düzenle'),
                       ),
                     ),
+                    const SizedBox(height: 12),
+                  ],
                   _buildInfoCard(
                     context: context,
-                    isLargeTablet: isLargeTablet,
-                    title: AppLocalizations.of(context)!.personalInfo,
+                    title: l10n.personalInfo,
                     items: [
                       InfoItem(
-                        icon: Icons.person,
-                        label: AppLocalizations.of(context)!.fullName,
+                        icon: Icons.person_outline,
+                        label: l10n.fullName,
                         value: user.name,
                       ),
                       InfoItem(
-                        icon: Icons.email,
-                        label: AppLocalizations.of(context)!.email,
+                        icon: Icons.mail_outline,
+                        label: l10n.email,
                         value: user.email,
                       ),
                       InfoItem(
-                        icon: Icons.phone,
-                        label: AppLocalizations.of(context)!.phoneNumber,
+                        icon: Icons.phone_outlined,
+                        label: l10n.phoneNumber,
                         value: user.phoneNumber,
                       ),
                       InfoItem(
-                        icon: Icons.work,
-                        label: AppLocalizations.of(context)!.position,
+                        icon: Icons.work_outline,
+                        label: l10n.position,
                         value: user.position,
                       ),
                     ],
                   ),
-                  SizedBox(height: isLargeTablet ? 24.0 : 16.h),
+                  const SizedBox(height: 16),
                   _buildInfoCard(
                     context: context,
-                    isLargeTablet: isLargeTablet,
-                    title: AppLocalizations.of(context)!.teamInfo,
+                    title: l10n.teamInfo,
                     items: [
                       InfoItem(
-                        icon: Icons.group,
-                        label: AppLocalizations.of(context)!.teamName,
+                        icon: Icons.group_outlined,
+                        label: l10n.teamName,
                         value: teamController.currentTeam?.teamName ??
-                            AppLocalizations.of(context)!.teamNotFoundText,
+                            l10n.teamNotFoundText,
                       ),
                       InfoItem(
-                        icon: Icons.admin_panel_settings,
-                        label: AppLocalizations.of(context)!.teamRole,
-                        value: user.teamRole?.name.toUpperCase() ??
-                            AppLocalizations.of(context)!.roleNotFoundText,
+                        icon: Icons.shield_outlined,
+                        label: l10n.teamRole,
+                        value: user.teamRole?.name.capitalize ??
+                            l10n.roleNotFoundText,
                       ),
                     ],
                   ),
-                  Divider(height: isLargeTablet ? 48.0 : 32.0),
-                  _buildDeleteAccountButton(context, isLargeTablet),
+                  if (userType == UserType.currentUser) ...[
+                    const SizedBox(height: 32),
+                    _buildDeleteAccountButton(context),
+                  ],
                 ],
               ),
             ),
@@ -175,36 +133,64 @@ class ProfileScreen extends GetView<InnerScreenController> {
     );
   }
 
-  Widget _buildProfileHeader(UserModel user, bool isLargeTablet) {
+  Widget _statusMessage(BuildContext context, String message) {
+    final scheme = Theme.of(context).colorScheme;
     return Center(
-      child: Column(
-        children: [
-          CircleAvatar(
-            radius: isLargeTablet ? 75.0 : 50.r,
-            backgroundImage: NetworkImage(
-              user.imageUrl.isEmpty
-                  ? 'https://cdn.pixabay.com/photo/2016/08/08/09/17/avatar-1577909_1280.png'
-                  : user.imageUrl,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 40),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: scheme.errorContainer,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Icon(Icons.error_outline,
+                  size: 32, color: scheme.onErrorContainer),
             ),
-          ),
-          SizedBox(height: isLargeTablet ? 24.0 : 16.h),
-          Text(
-            user.name,
-            style: TextStyle(
-              fontSize: isLargeTablet ? 32.0 : 24.sp,
-              fontWeight: FontWeight.bold,
+            const SizedBox(height: 16),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProfileHeader(BuildContext context, UserModel user) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        CircleAvatar(
+          radius: 50,
+          backgroundImage: NetworkImage(
+            user.imageUrl.isEmpty
+                ? 'https://cdn.pixabay.com/photo/2016/08/08/09/17/avatar-1577909_1280.png'
+                : user.imageUrl,
           ),
-          SizedBox(height: isLargeTablet ? 12.0 : 8.h),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          user.name,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.headlineSmall,
+        ),
+        if (user.position.isNotEmpty) ...[
+          const SizedBox(height: 4),
           Text(
             user.position,
-            style: TextStyle(
-              fontSize: isLargeTablet ? 20.0 : 16.sp,
-              color: AppTheme.lightTextColor,
-            ),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ],
-      ),
+      ],
     );
   }
 
@@ -212,279 +198,151 @@ class ProfileScreen extends GetView<InnerScreenController> {
     required String title,
     required List<InfoItem> items,
     required BuildContext context,
-    required bool isLargeTablet,
   }) {
+    final theme = Theme.of(context);
     return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(isLargeTablet ? 20.0 : 15.r),
-      ),
       child: Padding(
-        padding: EdgeInsets.all(isLargeTablet ? 24.0 : 16.w),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               title,
-              style: TextStyle(
-                fontSize: isLargeTablet ? 24.0 : 18.sp,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.primaryColor,
-              ),
+              style: theme.textTheme.titleSmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
-            SizedBox(height: isLargeTablet ? 24.0 : 16.h),
-            ...items.map((item) => _buildInfoItem(item, isLargeTablet)),
+            const SizedBox(height: 16),
+            ...items.map((item) => _buildInfoItem(context, item)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildInfoItem(InfoItem item, bool isLargeTablet) {
+  Widget _buildInfoItem(BuildContext context, InfoItem item) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Padding(
-      padding: EdgeInsets.only(bottom: isLargeTablet ? 16.0 : 12.h),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          Icon(
-            item.icon,
-            color: AppTheme.primaryColor,
-            size: isLargeTablet ? 32.0 : 24.sp,
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: scheme.primaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child:
+                Icon(item.icon, size: 18, color: scheme.onPrimaryContainer),
           ),
-          SizedBox(width: isLargeTablet ? 16.0 : 12.w),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                item.label,
-                style: TextStyle(
-                  fontSize: isLargeTablet ? 18.0 : 14.sp,
-                  color: AppTheme.lightTextColor,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(item.label, style: theme.textTheme.bodySmall),
+                Text(
+                  item.value,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyLarge,
                 ),
-              ),
-              Text(
-                item.value,
-                style: TextStyle(
-                  fontSize: isLargeTablet ? 20.0 : 16.sp,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildDeleteAccountButton(BuildContext context, bool isLargeTablet) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: isLargeTablet ? 24.0 : 16.w,
-        vertical: isLargeTablet ? 12.0 : 8.h,
-      ),
-      child: ElevatedButton(
-        onPressed: () => _showDeleteAccountDialog(context, isLargeTablet),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppTheme.errorColor,
-          foregroundColor: Colors.white,
-          padding: EdgeInsets.symmetric(
-            vertical: isLargeTablet ? 20.0 : 12.h,
-            horizontal: isLargeTablet ? 32.0 : 24.w,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.delete_forever,
-              size: isLargeTablet ? 32.0 : 24.sp,
-            ),
-            SizedBox(width: isLargeTablet ? 12.0 : 8.w),
-            Text(
-              AppLocalizations.of(context)!.deleteAccount,
-              style: TextStyle(
-                fontSize: isLargeTablet ? 20.0 : 16.sp,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
+  Widget _buildDeleteAccountButton(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: TextButton.icon(
+        onPressed: () => _showDeleteAccountDialog(context),
+        style: TextButton.styleFrom(foregroundColor: scheme.error),
+        icon: const Icon(Icons.delete_forever_outlined, size: 20),
+        label: Text(AppLocalizations.of(context)!.deleteAccount),
       ),
     );
   }
 
-  void _showEditProfileModal(
-      BuildContext context, UserModel user, bool isLargeTablet) {
+  void _showEditProfileModal(BuildContext context, UserModel user) {
     final nameController = TextEditingController(text: user.name);
     final phoneController = TextEditingController(text: user.phoneNumber);
     final positionController = TextEditingController(text: user.position);
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
+      backgroundColor: theme.colorScheme.surfaceContainerHigh,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (context) => Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(context).viewInsets.bottom,
         ),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(isLargeTablet ? 24.0 : 20.r),
-            topRight: Radius.circular(isLargeTablet ? 24.0 : 20.r),
-          ),
-        ),
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(isLargeTablet ? 32.0 : 24.w),
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     'Profili Düzenle',
-                    style: TextStyle(
-                      fontSize: isLargeTablet ? 28.0 : 22.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryColor,
-                    ),
+                    style: theme.textTheme.titleLarge,
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: Icon(
-                      Icons.close,
-                      size: isLargeTablet ? 32.0 : 24.sp,
-                    ),
+                    icon: const Icon(Icons.close),
                   ),
                 ],
               ),
-              SizedBox(height: isLargeTablet ? 32.0 : 24.h),
-
-              // Name Field
-              Text(
-                AppLocalizations.of(context)!.fullName,
-                style: TextStyle(
-                  fontSize: isLargeTablet ? 18.0 : 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.lightTextColor,
-                ),
-              ),
-              SizedBox(height: isLargeTablet ? 12.0 : 8.h),
+              const SizedBox(height: 16),
               TextField(
                 controller: nameController,
-                style: TextStyle(fontSize: isLargeTablet ? 18.0 : 16.sp),
+                textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
-                  hintText: 'Adınızı giriniz',
-                  prefixIcon:
-                      Icon(Icons.person, size: isLargeTablet ? 28.0 : 24.sp),
-                  border: OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
-                    borderSide:
-                        BorderSide(color: AppTheme.primaryColor, width: 2),
-                  ),
-                  contentPadding: EdgeInsets.symmetric(
-                    vertical: isLargeTablet ? 20.0 : 16.h,
-                    horizontal: isLargeTablet ? 16.0 : 12.w,
-                  ),
+                  labelText: l10n.fullName,
+                  prefixIcon: const Icon(Icons.person_outline),
                 ),
               ),
-              SizedBox(height: isLargeTablet ? 24.0 : 20.h),
-
-              // Phone Field
-              Text(
-                AppLocalizations.of(context)!.phoneNumber,
-                style: TextStyle(
-                  fontSize: isLargeTablet ? 18.0 : 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.lightTextColor,
-                ),
-              ),
-              SizedBox(height: isLargeTablet ? 12.0 : 8.h),
+              const SizedBox(height: 16),
               TextField(
                 controller: phoneController,
                 keyboardType: TextInputType.phone,
-                style: TextStyle(fontSize: isLargeTablet ? 18.0 : 16.sp),
                 decoration: InputDecoration(
-                  hintText: 'Telefon numaranızı giriniz',
-                  prefixIcon:
-                      Icon(Icons.phone, size: isLargeTablet ? 28.0 : 24.sp),
-                  border: OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
-                    borderSide:
-                        BorderSide(color: AppTheme.primaryColor, width: 2),
-                  ),
-                  contentPadding: EdgeInsets.symmetric(
-                    vertical: isLargeTablet ? 20.0 : 16.h,
-                    horizontal: isLargeTablet ? 16.0 : 12.w,
-                  ),
+                  labelText: l10n.phoneNumber,
+                  prefixIcon: const Icon(Icons.phone_outlined),
                 ),
               ),
-              SizedBox(height: isLargeTablet ? 24.0 : 20.h),
-
-              // Position Field (Dropdown)
-              Text(
-                AppLocalizations.of(context)!.position,
-                style: TextStyle(
-                  fontSize: isLargeTablet ? 18.0 : 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.lightTextColor,
-                ),
-              ),
-              SizedBox(height: isLargeTablet ? 12.0 : 8.h),
+              const SizedBox(height: 16),
               GestureDetector(
                 onTap: () {
-                  _showPositionPicker(
-                      context, positionController, isLargeTablet);
+                  _showPositionPicker(context, positionController);
                 },
                 child: AbsorbPointer(
                   child: TextField(
                     controller: positionController,
-                    style: TextStyle(fontSize: isLargeTablet ? 18.0 : 16.sp),
                     decoration: InputDecoration(
-                      hintText: 'Pozisyonunuzu seçiniz',
-                      prefixIcon:
-                          Icon(Icons.work, size: isLargeTablet ? 28.0 : 24.sp),
-                      suffixIcon: Icon(Icons.arrow_drop_down,
-                          size: isLargeTablet ? 32.0 : 28.sp),
-                      border: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
-                        borderSide:
-                            BorderSide(color: AppTheme.primaryColor, width: 2),
-                      ),
-                      contentPadding: EdgeInsets.symmetric(
-                        vertical: isLargeTablet ? 20.0 : 16.h,
-                        horizontal: isLargeTablet ? 16.0 : 12.w,
-                      ),
+                      labelText: l10n.position,
+                      prefixIcon: const Icon(Icons.work_outline),
+                      suffixIcon: const Icon(Icons.arrow_drop_down),
                     ),
                   ),
                 ),
               ),
-              SizedBox(height: isLargeTablet ? 32.0 : 24.h),
-
-              // Update Button
+              const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
-                child: ElevatedButton(
+                child: FilledButton(
                   onPressed: () async {
                     if (nameController.text.trim().isEmpty) {
                       Get.snackbar('Hata', 'İsim boş olamaz');
@@ -507,33 +365,16 @@ class ProfileScreen extends GetView<InnerScreenController> {
                     if (!context.mounted) return;
                     Navigator.pop(context);
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primaryColor,
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(
-                      vertical: isLargeTablet ? 20.0 : 16.h,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
-                    ),
-                  ),
                   child: Obx(() => controller.isLoading.value
                       ? SizedBox(
-                          height: isLargeTablet ? 24.0 : 20.h,
-                          width: isLargeTablet ? 24.0 : 20.h,
+                          height: 20,
+                          width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: theme.colorScheme.onPrimary,
                           ),
                         )
-                      : Text(
-                          'Güncelle',
-                          style: TextStyle(
-                            fontSize: isLargeTablet ? 20.0 : 16.sp,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        )),
+                      : const Text('Güncelle')),
                 ),
               ),
             ],
@@ -546,144 +387,87 @@ class ProfileScreen extends GetView<InnerScreenController> {
   void _showPositionPicker(
     BuildContext context,
     TextEditingController positionController,
-    bool isLargeTablet,
   ) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(isLargeTablet ? 24.0 : 20.r),
-            topRight: Radius.circular(isLargeTablet ? 24.0 : 20.r),
+      backgroundColor: scheme.surfaceContainerHigh,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              AppLocalizations.of(context)!.chooseYourJob,
+              style: theme.textTheme.titleLarge?.copyWith(fontSize: 18),
+            ),
           ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: EdgeInsets.all(isLargeTablet ? 24.0 : 16.w),
-              child: Text(
-                AppLocalizations.of(context)!.chooseYourJob,
-                style: TextStyle(
-                  fontSize: isLargeTablet ? 24.0 : 20.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.primaryColor,
-                ),
-              ),
+          Divider(height: 1, color: scheme.outlineVariant),
+          Flexible(
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: Constants.jobsList.length,
+              itemBuilder: (context, index) {
+                final position = Constants.jobsList[index];
+                final selected = positionController.text == position;
+                return ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(Icons.work_outline,
+                        size: 20, color: scheme.onPrimaryContainer),
+                  ),
+                  title: Text(position, style: theme.textTheme.bodyLarge),
+                  trailing: Icon(
+                    selected ? Icons.check_circle : Icons.circle_outlined,
+                    color:
+                        selected ? scheme.primary : scheme.onSurfaceVariant,
+                  ),
+                  onTap: () {
+                    positionController.text = position;
+                    Navigator.pop(context);
+                  },
+                );
+              },
             ),
-            Divider(height: 1),
-            Flexible(
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: Constants.jobsList.length,
-                itemBuilder: (context, index) {
-                  final position = Constants.jobsList[index];
-                  return ListTile(
-                    leading: Container(
-                      width: isLargeTablet ? 48.0 : 40.w,
-                      height: isLargeTablet ? 48.0 : 40.w,
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                        borderRadius:
-                            BorderRadius.circular(isLargeTablet ? 12.0 : 8.r),
-                      ),
-                      child: Icon(
-                        Icons.work,
-                        color: AppTheme.primaryColor,
-                        size: isLargeTablet ? 28.0 : 24.sp,
-                      ),
-                    ),
-                    title: Text(
-                      position,
-                      style: TextStyle(
-                        fontSize: isLargeTablet ? 18.0 : 16.sp,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    trailing: Icon(
-                      positionController.text == position
-                          ? Icons.check_circle
-                          : Icons.circle_outlined,
-                      color: positionController.text == position
-                          ? AppTheme.primaryColor
-                          : AppTheme.lightTextColor,
-                      size: isLargeTablet ? 28.0 : 24.sp,
-                    ),
-                    onTap: () {
-                      positionController.text = position;
-                      Navigator.pop(context);
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  void _showDeleteAccountDialog(BuildContext context, bool isLargeTablet) {
+  void _showDeleteAccountDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          AppLocalizations.of(context)!.deleteAccount,
-          style: TextStyle(
-            color: AppTheme.errorColor,
-            fontSize: isLargeTablet ? 24.0 : 20.0,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        content: SizedBox(
-          width: isLargeTablet ? 600.0 : null,
-          child: Text(
-            AppLocalizations.of(context)!.deleteAccountConfirm,
-            style: TextStyle(
-              fontSize: isLargeTablet ? 18.0 : 16.0,
-            ),
-          ),
-        ),
-        contentPadding: EdgeInsets.all(isLargeTablet ? 24.0 : 16.0),
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.deleteAccount),
+        content: Text(l10n.deleteAccountConfirm),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            style: TextButton.styleFrom(
-              padding: EdgeInsets.symmetric(
-                vertical: isLargeTablet ? 16.0 : 12.0,
-                horizontal: isLargeTablet ? 24.0 : 16.0,
-              ),
-            ),
-            child: Text(
-              AppLocalizations.of(context)!.cancel,
-              style: TextStyle(
-                color: AppTheme.textColor,
-                fontSize: isLargeTablet ? 18.0 : 16.0,
-              ),
-            ),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.cancel),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () async {
-              Navigator.pop(context);
+              Navigator.pop(ctx);
               final accountDeletionService = AccountDeletionService();
               await accountDeletionService.deleteAccount(LoginType.email);
             },
-            style: TextButton.styleFrom(
-              padding: EdgeInsets.symmetric(
-                vertical: isLargeTablet ? 16.0 : 12.0,
-                horizontal: isLargeTablet ? 24.0 : 16.0,
-              ),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+              foregroundColor: Theme.of(ctx).colorScheme.onError,
             ),
-            child: Text(
-              AppLocalizations.of(context)!.delete,
-              style: TextStyle(
-                color: AppTheme.errorColor,
-                fontSize: isLargeTablet ? 18.0 : 16.0,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            child: Text(l10n.delete),
           ),
         ],
       ),

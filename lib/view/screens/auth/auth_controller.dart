@@ -40,9 +40,6 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
   final isLoading = false.obs;
   final imageFile = Rx<File?>(null);
 
-  final GlobalKey<FormState> emailKey = GlobalKey<FormState>();
-  final GlobalKey<FormState> passKay = GlobalKey<FormState>();
-  final GlobalKey<FormState> passRKey = GlobalKey<FormState>();
   late AnimationController _animationController;
   late Animation<double> _animation;
   final animationValue = 0.0.obs;
@@ -225,9 +222,19 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
         _teamId = validationResult.teamId;
         _invitedBy = validationResult.createdBy;
 
-        final teamDoc = await _firestore.collection('teams').doc(_teamId).get();
-        if (teamDoc.exists) {
-          teamName.value = teamDoc.data()?['name'] ?? '';
+        // Kayıt sırasında oturum açılmadığı için 'teams' okunamaz; takım adı
+        // referral dokümanındaki denormalize alandan gelir. Eski kodlarda bu
+        // alan yoksa ve oturum açıksa takım dokümanından okunur.
+        if (validationResult.teamName != null) {
+          teamName.value = validationResult.teamName!;
+        } else if (_auth.currentUser != null) {
+          final teamDoc =
+              await _firestore.collection('teams').doc(_teamId).get();
+          if (teamDoc.exists) {
+            teamName.value = teamDoc.data()?['name'] ?? '';
+          }
+        } else {
+          teamName.value = '';
         }
       } else {
         teamName.value = '';
@@ -334,17 +341,10 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
     debugPrint(' Rollback başlatılıyor...');
 
     try {
-      // 1. Firebase Auth kullanıcısını sil
-      if (authUser != null) {
-        try {
-          await authUser.delete();
-          debugPrint('✓ Firebase Auth kullanıcısı silindi');
-        } catch (e) {
-          debugPrint('✗ Firebase Auth silme hatası: $e');
-        }
-      }
+      // NOT: Firestore temizliği Auth kullanıcısı silinmeden ÖNCE yapılmalı;
+      // güvenlik kuralları oturum açmamış istemcinin silme yapmasına izin vermez.
 
-      // 2. Firestore kullanıcı dokümanını sil
+      // 1. Firestore kullanıcı dokümanını sil
       try {
         final userDoc = await _firestore.collection('users').doc(uid).get();
         if (userDoc.exists) {
@@ -355,7 +355,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
         debugPrint('✗ Kullanıcı dokümanı silme hatası: $e');
       }
 
-      // 3. Team members dokümanını sil
+      // 2. Team members dokümanını sil
       if (teamId != null) {
         try {
           final memberDoc = await _firestore
@@ -374,7 +374,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
         }
       }
 
-      // 4. Yeni oluşturulan takımı sil (sadece admin ise)
+      // 3. Yeni oluşturulan takımı sil (sadece admin ise)
       if (teamId != null && referralCode == null) {
         try {
           final teamDoc =
@@ -402,7 +402,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
         }
       }
 
-      // 5. Profil resmini sil
+      // 4. Profil resmini sil
       try {
         final profileRef =
             _storage.ref().child('profilePics').child(uid).child('$uid.jpg');
@@ -413,7 +413,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
         debugPrint('✓ Profil resmi yok veya zaten silinmiş');
       }
 
-      // 6. Referral kodu kullanıldıysa geri al
+      // 5. Referral kodu kullanıldıysa geri al
       if (referralCode != null) {
         try {
           final codeDoc = await _firestore
@@ -441,6 +441,17 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
           }
         } catch (e) {
           debugPrint('✗ Referral kodu geri alma hatası: $e');
+        }
+      }
+
+      // 6. Firebase Auth kullanıcısını en son sil (Firestore temizliği
+      // oturum gerektirdiği için)
+      if (authUser != null) {
+        try {
+          await authUser.delete();
+          debugPrint('✓ Firebase Auth kullanıcısı silindi');
+        } catch (e) {
+          debugPrint('✗ Firebase Auth silme hatası: $e');
         }
       }
 
@@ -592,8 +603,9 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
       if (_referralCode == null) {
         debugPrint('Yeni takım oluşturuluyor...');
         // Yeni takım oluştur
+        final newTeamName = '${fullNameController.text}\'s Team';
         DocumentReference teamRef = await _firestore.collection('teams').add({
-          'name': '${fullNameController.text}\'s Team',
+          'name': newTeamName,
           'createdAt': FieldValue.serverTimestamp(),
           'createdBy': uid,
           'memberCount': 1,
@@ -607,6 +619,7 @@ class AuthController extends GetxController with GetTickerProviderStateMixin {
         final referralCode = await referralService.generateUniqueCode(
           teamId: teamRef.id,
           userId: uid,
+          teamName: newTeamName,
           validity: const Duration(days: 365), // 1 yıl geçerli
         );
         debugPrint('Referans kodu oluşturuldu: $referralCode');

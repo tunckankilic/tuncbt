@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:get/get.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tuncbt/core/config/constants.dart';
 import 'package:tuncbt/l10n/app_localizations.dart';
 import 'package:tuncbt/core/services/team_controller.dart';
 import 'package:tuncbt/view/screens/all_workers/all_workers_controller.dart';
 import 'package:tuncbt/view/widgets/all_workers_widget.dart';
 import 'package:tuncbt/view/widgets/drawer_widget.dart';
 
+/// Member list per DESIGN_SPEC §4 Members: flat app bar (menu, team name),
+/// "N MEMBERS" label, member tiles.
 class AllWorkersScreen extends GetView<AllWorkersController> {
   static const routeName = "/team-members";
 
@@ -22,13 +22,14 @@ class AllWorkersScreen extends GetView<AllWorkersController> {
     }
 
     if (teamController.teamId == null) {
+      final scheme = Theme.of(context).colorScheme;
       Get.back();
       Get.snackbar(
         AppLocalizations.of(context)!.error,
         AppLocalizations.of(context)!.teamDataNotFound,
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: AppTheme.errorColor,
-        colorText: Colors.white,
+        backgroundColor: scheme.error,
+        colorText: scheme.onError,
       );
       return const SizedBox.shrink();
     }
@@ -38,65 +39,51 @@ class AllWorkersScreen extends GetView<AllWorkersController> {
       drawer: DrawerWidget(),
       body: CustomScrollView(
         slivers: [
-          _buildSliverAppBar(context, teamController),
+          _buildAppBar(context, teamController),
+          _buildMemberCountLabel(context, teamController),
           _buildWorkersList(teamController, context),
         ],
       ),
     );
   }
 
-  Widget _buildSliverAppBar(
-      BuildContext context, TeamController teamController) {
+  Widget _buildAppBar(BuildContext context, TeamController teamController) {
     return SliverAppBar(
-      expandedHeight: 200.h,
-      floating: false,
       pinned: true,
-      flexibleSpace: FlexibleSpaceBar(
-        title: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Obx(() => Text(
-                  teamController.currentTeam?.teamName ??
-                      AppLocalizations.of(context)!.teamMembers,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
-                )),
-            Obx(() => Text(
-                  AppLocalizations.of(context)!
-                      .teamMemberCount(teamController.teamMembers.length),
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 14.sp,
-                  ),
-                )),
-          ],
-        ),
-        background: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [AppTheme.primaryColor, AppTheme.secondaryColor],
-            ),
-          ),
-          child: Center(
-            child: Icon(
-              Icons.groups,
-              size: 80.sp,
-              color: Colors.white.withValues(alpha: 0.7),
-            ),
-          ),
-        ),
+      title: Obx(() => Text(
+            teamController.currentTeam?.teamName ??
+                AppLocalizations.of(context)!.teamMembers,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          )),
+    );
+  }
+
+  /// §4 — uppercase count label above the tiles.
+  Widget _buildMemberCountLabel(
+      BuildContext context, TeamController teamController) {
+    final theme = Theme.of(context);
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+        child: Obx(() => Text(
+              AppLocalizations.of(context)!
+                  .teamMemberCount(teamController.teamMembers.length)
+                  .toUpperCase(),
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                letterSpacing: 1.2,
+              ),
+            )),
       ),
     );
   }
 
   Widget _buildWorkersList(
       TeamController teamController, BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
     return Obx(() {
       if (controller.isLoading.value) {
         return const SliverFillRemaining(
@@ -110,26 +97,24 @@ class AllWorkersScreen extends GetView<AllWorkersController> {
               children: [
                 Icon(
                   Icons.group_off,
-                  size: 64.sp,
-                  color: AppTheme.lightTextColor,
+                  size: 64,
+                  color: scheme.onSurfaceVariant,
                 ),
-                SizedBox(height: 16.h),
+                const SizedBox(height: 16),
                 Text(
                   AppLocalizations.of(context)!.noTeamMembers,
-                  style: TextStyle(
-                    fontSize: 18.sp,
-                    color: AppTheme.textColor,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: theme.textTheme.titleMedium,
                 ),
-                SizedBox(height: 8.h),
+                const SizedBox(height: 8),
                 if (teamController.isAdmin)
-                  Text(
-                    AppLocalizations.of(context)!.inviteMembersHint,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      color: AppTheme.lightTextColor,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    child: Text(
+                      AppLocalizations.of(context)!.inviteMembersHint,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
               ],

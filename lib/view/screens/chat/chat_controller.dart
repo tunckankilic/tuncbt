@@ -848,6 +848,7 @@ class ChatController extends GetxController {
       await sendTextMessage(context, receiverUserId, isGroupChat);
       messageController.clear();
       isShowSendButton.value = false;
+      hideKeyboard();
     } finally {
       isSending.value = false;
     }

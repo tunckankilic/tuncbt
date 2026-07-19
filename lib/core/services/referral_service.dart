@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:crypto/crypto.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:convert';
 import 'dart:math';
 import '../config/constants.dart';
@@ -20,6 +21,7 @@ class ReferralService {
   Future<String> generateUniqueCode({
     required String teamId,
     required String userId,
+    String? teamName,
     Duration validity = const Duration(days: 7),
   }) async {
     int retryCount = 0;
@@ -33,6 +35,9 @@ class ReferralService {
           await _firestore.collection('referral_codes').doc(code).set({
             'code': code,
             'teamId': teamId,
+            // Takım adı denormalize edilir: kayıt ekranında oturum açılmadan
+            // önce 'teams' okunamadığı için ön izleme buradan yapılır.
+            'teamName': teamName,
             'createdBy': userId,
             'createdAt': FieldValue.serverTimestamp(),
             'expiryDate': Timestamp.fromDate(
@@ -164,21 +169,28 @@ class ReferralService {
         );
       }
 
-      final teamDoc = await _firestore.collection('teams').doc(teamId).get();
-      if (!teamDoc.exists || !(teamDoc.data()?['isActive'] ?? false)) {
-        return ReferralValidationResult(
-          isValid: false,
-          error: ReferralException(
-            'Takım bulunamadı veya aktif değil',
-            errorType: ReferralErrorType.invalidTeam,
-          ),
-        );
+      // Takım aktiflik kontrolü yalnızca oturum açıkken yapılabilir; güvenlik
+      // kuralları 'teams' koleksiyonunu oturum açmamış kullanıcılara kapatır.
+      // Kayıt akışında bu kontrol, oturum açıldıktan sonra signUp/joinTeam
+      // içinde zaten tekrarlanır.
+      if (FirebaseAuth.instance.currentUser != null) {
+        final teamDoc = await _firestore.collection('teams').doc(teamId).get();
+        if (!teamDoc.exists || !(teamDoc.data()?['isActive'] ?? false)) {
+          return ReferralValidationResult(
+            isValid: false,
+            error: ReferralException(
+              'Takım bulunamadı veya aktif değil',
+              errorType: ReferralErrorType.invalidTeam,
+            ),
+          );
+        }
       }
 
       return ReferralValidationResult(
         isValid: true,
         teamId: teamId,
         createdBy: data['createdBy'],
+        teamName: data['teamName'] as String?,
       );
     } catch (e) {
       return ReferralValidationResult(
@@ -239,12 +251,14 @@ class ReferralValidationResult {
   final ReferralException? error;
   final String? teamId;
   final String? createdBy;
+  final String? teamName;
 
   ReferralValidationResult({
     required this.isValid,
     this.error,
     this.teamId,
     this.createdBy,
+    this.teamName,
   });
 }
 

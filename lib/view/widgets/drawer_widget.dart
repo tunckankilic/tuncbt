@@ -1,7 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:tuncbt/core/config/constants.dart';
 import 'package:tuncbt/core/services/team_service.dart';
 import 'package:tuncbt/core/models/team.dart';
@@ -100,24 +102,11 @@ class DrawerController extends GetxController {
     if (currentTeam.value != null) {
       Get.dialog(
         AlertDialog(
-          title: Text(
-            AppLocalizations.of(Get.context!)!.referralCode,
-            style: TextStyle(
-              fontSize: 18.sp,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.primaryColor,
-            ),
-          ),
+          title: Text(AppLocalizations.of(Get.context!)!.referralCode),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                AppLocalizations.of(Get.context!)!.inviteMembersHint,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  color: AppTheme.textColor,
-                ),
-              ),
+              Text(AppLocalizations.of(Get.context!)!.inviteMembersHint),
               SizedBox(height: 16.h),
               SelectableText(
                 currentTeam.value!.referralCode ?? '',
@@ -130,29 +119,10 @@ class DrawerController extends GetxController {
               ),
             ],
           ),
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: 24.w,
-            vertical: 16.h,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.r),
-          ),
           actions: [
             TextButton(
               onPressed: () => Get.back(),
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 16.w,
-                  vertical: 8.h,
-                ),
-              ),
-              child: Text(
-                AppLocalizations.of(Get.context!)!.cancel,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  color: AppTheme.secondaryColor,
-                ),
-              ),
+              child: Text(AppLocalizations.of(Get.context!)!.cancel),
             ),
           ],
         ),
@@ -163,77 +133,21 @@ class DrawerController extends GetxController {
   Future<void> logout() async {
     Get.dialog(
       AlertDialog(
-        title: Row(
-          children: [
-            Padding(
-              padding: EdgeInsets.all(8.w),
-              child: Icon(
-                Icons.person,
-                size: 24.sp,
-                color: AppTheme.primaryColor,
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.all(8.w),
-              child: Text(
-                AppLocalizations.of(Get.context!)!.logout,
-                style: TextStyle(
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        ),
-        content: Text(
-          AppLocalizations.of(Get.context!)!.logoutConfirm,
-          style: TextStyle(
-            fontSize: 16.sp,
-            fontStyle: FontStyle.italic,
-          ),
-        ),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: 24.w,
-          vertical: 16.h,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12.r),
-        ),
+        title: Text(AppLocalizations.of(Get.context!)!.logout),
+        content: Text(AppLocalizations.of(Get.context!)!.logoutConfirm),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            style: TextButton.styleFrom(
-              padding: EdgeInsets.symmetric(
-                horizontal: 16.w,
-                vertical: 8.h,
-              ),
-            ),
-            child: Text(
-              AppLocalizations.of(Get.context!)!.cancel,
-              style: TextStyle(
-                fontSize: 14.sp,
-                color: AppTheme.secondaryColor,
-              ),
-            ),
+            child: Text(AppLocalizations.of(Get.context!)!.cancel),
           ),
           TextButton(
             onPressed: () async {
               await _auth.signOut();
               Get.offAll(() => const UserState());
             },
-            style: TextButton.styleFrom(
-              padding: EdgeInsets.symmetric(
-                horizontal: 16.w,
-                vertical: 8.h,
-              ),
-            ),
             child: Text(
               AppLocalizations.of(Get.context!)!.ok,
-              style: TextStyle(
-                fontSize: 14.sp,
-                color: AppTheme.errorColor,
-                fontWeight: FontWeight.w500,
-              ),
+              style: TextStyle(color: AppTheme.errorColor),
             ),
           ),
         ],
@@ -242,6 +156,8 @@ class DrawerController extends GetxController {
   }
 }
 
+/// Navigation drawer per DESIGN_SPEC §4: team-hub header with referral-code
+/// card (the bronze moment), h50 pill nav rows, sign-out footer in error.
 class DrawerWidget extends StatelessWidget {
   final bool isLargeTablet;
 
@@ -274,172 +190,84 @@ class DrawerWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final teamController = Get.find<TeamController>();
-    final currentTeam = teamController.currentTeam;
-    final isAdmin = teamController.isAdmin;
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
 
     return Drawer(
-      width: 300.w,
-      child: Container(
-        color: AppTheme.backgroundColor,
+      child: SafeArea(
         child: Column(
           children: [
-            DrawerHeader(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppTheme.primaryColor, AppTheme.accentColor],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    currentTeam?.teamName ??
-                        AppLocalizations.of(context)!.teamTasks,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 24.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: Obx(() {
+                // isInitialized also refreshes currentTeam / member count.
+                teamController.isInitialized;
+                return Column(
+                  children: [
+                    _teamHeader(context, teamController),
+                    const SizedBox(height: 16),
+                    _referralCard(context, teamController),
+                  ],
+                );
+              }),
             ),
+            const SizedBox(height: 16),
             Expanded(
               child: ListView(
-                padding: EdgeInsets.zero,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 children: [
-                  ListTile(
-                    leading: Icon(
-                      Icons.task,
-                      color: AppTheme.primaryColor,
-                      size: 24.sp,
-                    ),
-                    title: Text(
-                      AppLocalizations.of(context)!.tasks,
-                      style: TextStyle(fontSize: 16.sp),
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 8.h,
-                    ),
+                  _navRow(
+                    context,
+                    icon: Icons.task_alt_outlined,
+                    activeIcon: Icons.task_alt,
+                    label: l10n.tasks,
+                    active: Get.currentRoute == TasksScreen.routeName,
                     onTap: () {
                       Get.back();
                       Get.toNamed(TasksScreen.routeName);
                     },
                   ),
-                  ListTile(
-                    leading: Icon(
-                      Icons.message,
-                      color: AppTheme.primaryColor,
-                      size: 24.sp,
-                    ),
-                    title: Text(
-                      'Mesajlar',
-                      style: TextStyle(fontSize: 16.sp),
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 8.h,
-                    ),
-                    trailing: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 2.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppTheme.errorColor,
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      child: StreamBuilder<QuerySnapshot>(
-                        stream: FirebaseFirestore.instance
-                            .collection('users')
-                            .doc(FirebaseAuth.instance.currentUser?.uid)
-                            .collection('chats')
-                            .snapshots(),
-                        builder: (context, snapshot) {
-                          if (snapshot.hasData) {
-                            int unreadCount = 0;
-                            for (var doc in snapshot.data!.docs) {
-                              unreadCount += (doc.data() as Map<String,
-                                      dynamic>)['unreadCount'] as int? ??
-                                  0;
-                            }
-                            return unreadCount > 0
-                                ? Text(
-                                    unreadCount.toString(),
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12.sp,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  )
-                                : const SizedBox.shrink();
-                          }
-                          return const SizedBox.shrink();
-                        },
-                      ),
-                    ),
+                  _navRow(
+                    context,
+                    icon: Icons.forum_outlined,
+                    activeIcon: Icons.forum,
+                    label: l10n.messages,
+                    active: Get.currentRoute == ChatIndexScreen.routeName,
+                    trailing: _unreadBadge(context),
                     onTap: () {
                       Get.back();
                       Get.toNamed(ChatIndexScreen.routeName);
                     },
                   ),
-                  ListTile(
-                    leading: Icon(
-                      Icons.people,
-                      color: AppTheme.primaryColor,
-                      size: 24.sp,
-                    ),
-                    title: Text(
-                      AppLocalizations.of(context)!.allWorkers,
-                      style: TextStyle(fontSize: 16.sp),
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 8.h,
-                    ),
+                  _navRow(
+                    context,
+                    icon: Icons.people_outline,
+                    activeIcon: Icons.people,
+                    label: l10n.allWorkers,
+                    active: Get.currentRoute == AllWorkersScreen.routeName,
                     onTap: () {
                       Get.back();
                       Get.toNamed(AllWorkersScreen.routeName);
                     },
                   ),
-                  if (isAdmin) ...[
-                    ListTile(
-                      leading: Icon(
-                        Icons.settings,
-                        color: AppTheme.primaryColor,
-                        size: 24.sp,
-                      ),
-                      title: Text(
-                        'Takım Ayarları',
-                        style: TextStyle(fontSize: 16.sp),
-                      ),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                        vertical: 8.h,
-                      ),
+                  if (teamController.isAdmin)
+                    _navRow(
+                      context,
+                      icon: Icons.settings_outlined,
+                      activeIcon: Icons.settings,
+                      label: l10n.teamSettings,
+                      active: Get.currentRoute == '/team-settings',
                       onTap: () {
                         Get.back();
                         Get.toNamed('/team-settings');
                       },
                     ),
-                  ],
-                  ListTile(
-                    leading: Icon(
-                      Icons.person,
-                      color: AppTheme.primaryColor,
-                      size: 24.sp,
-                    ),
-                    title: Text(
-                      AppLocalizations.of(context)!.profile,
-                      style: TextStyle(fontSize: 16.sp),
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 8.h,
-                    ),
+                  _navRow(
+                    context,
+                    icon: Icons.person_outline,
+                    activeIcon: Icons.person,
+                    label: l10n.profile,
+                    active: Get.currentRoute == '/profile',
                     onTap: () {
                       Get.back();
                       Get.toNamed('/profile');
@@ -448,40 +276,245 @@ class DrawerWidget extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(),
-            SafeArea(
-              child: Padding(
-                padding: EdgeInsets.all(16.w),
-                child: ElevatedButton.icon(
-                  onPressed: () => _handleSignOut(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.errorColor,
-                    minimumSize: Size(double.infinity, 50.h),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 24.w,
-                      vertical: 12.h,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                  ),
-                  icon: Icon(
-                    Icons.exit_to_app,
-                    color: Colors.white,
-                    size: 24.sp,
-                  ),
-                  label: Text(
-                    'Çıkış Yap',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ),
+            Divider(color: scheme.outlineVariant, height: 1),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: _signOutRow(context),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// Header: r16 primary square with team initial + name + member count.
+  Widget _teamHeader(BuildContext context, TeamController teamController) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final teamName =
+        teamController.currentTeam?.teamName ?? l10n.teamTasks;
+    final initial = teamName.isNotEmpty ? teamName[0].toUpperCase() : 'T';
+
+    return Row(
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: scheme.primary,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            initial,
+            style: theme.textTheme.titleLarge?.copyWith(
+              color: scheme.onPrimary,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                teamName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium,
+              ),
+              Text(
+                l10n.teamMemberCount(teamController.teamMembers.length),
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// §4 — referral-code card: tertiaryContainer, mono code, copy + share.
+  Widget _referralCard(BuildContext context, TeamController teamController) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final code = teamController.currentTeam?.referralCode ?? '';
+    if (code.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+      decoration: BoxDecoration(
+        color: scheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.key, size: 20, color: scheme.onTertiaryContainer),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.referralCode,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall
+                      ?.copyWith(color: scheme.onTertiaryContainer),
+                ),
+                Text(
+                  code,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: scheme.onTertiaryContainer,
+                    fontFamily: 'monospace',
+                    letterSpacing: 2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            icon: Icon(Icons.copy,
+                size: 18, color: scheme.onTertiaryContainer),
+            tooltip: l10n.referralCode,
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: code));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(l10n.codeCopied)),
+              );
+            },
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            icon: Icon(Icons.share_outlined,
+                size: 18, color: scheme.onTertiaryContainer),
+            tooltip: l10n.shareReferralCode,
+            onPressed: () {
+              SharePlus.instance.share(ShareParams(
+                text: l10n.shareReferralCodeMessage(code),
+                subject: l10n.teamInviteSubject,
+              ));
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// §4 — h50 pill nav row; active = secondaryContainer fill + filled icon.
+  Widget _navRow(
+    BuildContext context, {
+    required IconData icon,
+    required IconData activeIcon,
+    required String label,
+    required bool active,
+    required VoidCallback onTap,
+    Widget? trailing,
+  }) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final fg = active ? scheme.onSecondaryContainer : scheme.onSurfaceVariant;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Material(
+        color: active ? scheme.secondaryContainer : Colors.transparent,
+        borderRadius: BorderRadius.circular(999),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(999),
+          child: Container(
+            height: 50,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Icon(active ? activeIcon : icon, size: 22, color: fg),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(color: fg),
+                  ),
+                ),
+                if (trailing != null) trailing,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Chat unread count badge — primary pill per spec.
+  Widget _unreadBadge(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('users')
+          .doc(FirebaseAuth.instance.currentUser?.uid)
+          .collection('chats')
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return const SizedBox.shrink();
+        int unreadCount = 0;
+        for (var doc in snapshot.data!.docs) {
+          unreadCount +=
+              (doc.data() as Map<String, dynamic>)['unreadCount'] as int? ?? 0;
+        }
+        if (unreadCount == 0) return const SizedBox.shrink();
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color: scheme.primary,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            unreadCount.toString(),
+            style: Theme.of(context)
+                .textTheme
+                .labelMedium
+                ?.copyWith(color: scheme.onPrimary),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _signOutRow(BuildContext context) {
+    final theme = Theme.of(context);
+    final error = theme.colorScheme.error;
+
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        onTap: () => _handleSignOut(context),
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              Icon(Icons.logout, size: 22, color: error),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  AppLocalizations.of(context)!.logout,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(color: error),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

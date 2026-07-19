@@ -26,10 +26,6 @@ class InnerScreenController extends GetxController {
   final RxString currentUserId = ''.obs;
   final RxString errorMessage = ''.obs;
 
-  // Form keys
-  final formKey = GlobalKey<FormState>();
-  final uploadTaskFormKey = GlobalKey<FormState>();
-
   // Controllers
   final Rx<UserModel> currentUser = UserModel.empty().obs;
   final RxBool isSameUser = false.obs;

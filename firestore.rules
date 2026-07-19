@@ -1,0 +1,145 @@
+rules_version = '2';
+
+// TuncBT Firestore güvenlik kuralları
+//
+// Referral akışı: kayıt ekranında kullanıcı henüz oturum açmadan referral
+// kodu doğrulanır. Bu yüzden referral_codes üzerinde yalnızca 'get' herkese
+// açıktır — doküman ID'si (8 karakterlik kod) tahmin edilemez bir sır olduğu
+// için kodu bilmeyen kimse dokümana erişemez; 'list' kapalı olduğundan kodlar
+// taranamaz. 'teams' koleksiyonu oturum açmamış kullanıcılara KAPALIDIR;
+// istemci kayıt öncesi takım adını referral dokümanındaki denormalize
+// 'teamName' alanından okur.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Üyelik kontrolü kullanıcının kendi 'users' dokümanı üzerinden yapılır;
+    // eski kullanıcılarda 'team_members' kaydı eksik olabildiği için daha
+    // güvenilirdir (users.teamId ve users.teamRole her kullanıcıda yazılıdır).
+    function myData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isTeamMember(teamId) {
+      return isSignedIn() && myData().teamId == teamId;
+    }
+
+    function isTeamAdmin(teamId) {
+      return isSignedIn() &&
+        myData().teamId == teamId &&
+        myData().teamRole.lower() == 'admin';
+    }
+
+    match /referral_codes/{code} {
+      // Kod, doküman ID'sinin kendisidir: bilen herkes doğrulayabilir.
+      allow get: if true;
+      allow list: if false;
+      allow create: if isSignedIn() &&
+        request.resource.data.createdBy == request.auth.uid;
+      // Kod kullanımı ve geri alma: yalnızca kullanım alanları değişebilir.
+      allow update: if isSignedIn() &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['usedBy', 'usedAt', 'lastUsedAt', 'isUsed', 'useCount', 'isActive']);
+      allow delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
+    }
+
+    match /teams/{teamId} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create: if isSignedIn() &&
+        request.resource.data.createdBy == request.auth.uid;
+      // Kurucu ve admin her alanı; takıma yeni katılan kullanıcı yalnızca
+      // memberCount alanını (katılım artışı / rollback azaltması) değiştirebilir.
+      allow update: if (isSignedIn() && resource.data.createdBy == request.auth.uid) ||
+        (isSignedIn() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount'])) ||
+        isTeamAdmin(teamId);
+      allow delete: if isSignedIn() && resource.data.createdBy == request.auth.uid;
+
+      match /tasks/{taskId} {
+        allow read, write: if isTeamMember(teamId);
+
+        match /comments/{commentId} {
+          allow read, write: if isTeamMember(teamId);
+        }
+      }
+    }
+
+    match /team_members/{memberId} {
+      allow read: if isSignedIn();
+      // Kullanıcı yalnızca kendi üyeliğini oluşturabilir; admin rolü sadece
+      // takımın kurucusuna verilebilir.
+      allow create: if isSignedIn() &&
+        request.resource.data.userId == request.auth.uid &&
+        memberId == request.resource.data.teamId + '_' + request.auth.uid &&
+        (request.resource.data.role.lower() == 'member' ||
+          get(/databases/$(database)/documents/teams/$(request.resource.data.teamId))
+            .data.createdBy == request.auth.uid);
+      allow update, delete: if isSignedIn() &&
+        (resource.data.userId == request.auth.uid || isTeamAdmin(resource.data.teamId));
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isSelf(userId);
+
+      // Sohbet özetleri: karşı taraf da (unreadCount/lastMessage) yazabilir.
+      match /chats/{peerId} {
+        allow read: if isSelf(userId);
+        allow write: if isSelf(userId) || isSelf(peerId);
+      }
+    }
+
+    match /chats/{chatId} {
+      allow read, write: if isSignedIn();
+
+      match /{document=**} {
+        allow read, write: if isSignedIn();
+      }
+    }
+
+    match /notifications/{notificationId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // Eski/üst-düzey koleksiyonlar (hesap silme akışı hâlâ sorguluyor).
+    match /messages/{messageId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /comments/{commentId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /groups/{groupId} {
+      allow read, write: if isSignedIn();
+
+      match /{document=**} {
+        allow read, write: if isSignedIn();
+      }
+    }
+
+    match /group_chats/{groupId} {
+      allow read, write: if isSignedIn();
+
+      match /{document=**} {
+        allow read, write: if isSignedIn();
+      }
+    }
+
+    match /chat_groups/{groupId} {
+      allow read, write: if isSignedIn();
+
+      match /{document=**} {
+        allow read, write: if isSignedIn();
+      }
+    }
+  }
+}
